@@ -6,6 +6,7 @@
   export let x = 0;
   export let labelX: number | undefined = undefined;
   export let height = 0;
+  export let timelineY: number;
   export let label = "";
   export let active = false;
   export let activeMilestoneStemTipBottomOffset = 90;
@@ -35,7 +36,7 @@
     duration: 500,
     easing: cubicOut,
   });
-  $: startY = height - 30;
+  $: startY = timelineY;
   $: middleY = height - activeMilestoneStemTipBottomOffset;
   $: fullLength = Math.max(0, startY - middleY);
   $: inactivePathLength = expandedInactive

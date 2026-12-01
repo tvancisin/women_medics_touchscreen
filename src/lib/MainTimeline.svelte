@@ -168,12 +168,13 @@
     return labelXs;
   })();
   $: milestoneComparison300LineY =
-    height - 30 - expandedMilestonePathLength + 20;
+    timelineY - expandedMilestonePathLength + 20;
   $: milestoneComparison110LineY = milestoneComparison300LineY + 40;
   $: milestoneComparison300StartX = yearToX(1726) + 5;
   $: milestoneComparison110StartX = yearToX(1916) + 5;
   $: milestoneComparisonEndX = yearToX(2026) - 5;
-  $: milestoneComparison1916LineY = height / 2 + 20;
+  $: milestoneComparison1916LineY =
+    height - activeMilestoneStemTipBottomOffset + 20;
   $: milestoneComparison1916StartX = yearToX(1726) + 5;
   $: milestoneComparison1916EndX = yearToX(1916) - 5;
   $: milestoneComparison1916LabelX =
@@ -202,7 +203,7 @@
     <!-- gradient -->
     <rect
       x="0"
-      y={height - 55}
+      y={timelineY - 25}
       {width}
       height="25"
       fill="rgba(0, 0, 0, 0.2)"
@@ -212,9 +213,9 @@
     <rect
       class="timeline-background"
       x="0"
-      y={height - 30}
+      y={timelineY}
       {width}
-      height="30"
+      height={height - timelineY}
       aria-hidden="true"
     ></rect>
 
@@ -223,7 +224,7 @@
       <rect
         class="women-medical-education-period"
         x={yearToX(womenMedicalEducationPeriodStartYear)}
-        y={height - womenMedicalEducationPeriodHeight + 40}
+        y={timelineY}
         width={yearToX(womenMedicalEducationPeriodEndYear) -
           yearToX(womenMedicalEducationPeriodStartYear)}
         height={womenMedicalEducationPeriodHeight}
@@ -352,14 +353,15 @@
       </g>
     {/if}
 
-    <!-- <HistoricalEvents
+    <HistoricalEvents
       events={historicalEvents}
       {currentYear}
       domainStartYear={timelineDomainStart}
       domainEndYear={timelineDomainEnd}
+      {height}
       {timelineY}
       {yearToX}
-    /> -->
+    />
 
     <DoctorsAreaChart
       {womenDoctorsData}
@@ -392,13 +394,11 @@
         labelX={inactiveMilestoneLabelXs.get(milestone.id) ??
           yearToX(milestone.year)}
         {height}
+        {timelineY}
         label={milestone.label}
         active={milestone.milestoneIds.includes(pausedMilestoneId ?? "")}
         {activeMilestoneStemTipBottomOffset}
         mutedInactiveLabel={mutedInactiveMilestoneYears.has(milestone.year)}
-        activePathLength={milestone.year === 1916
-          ? Math.max(0, timelineY - height / 2)
-          : undefined}
         expandedPathLength={expandedMilestonePathLength}
       />
     {/each}
@@ -429,6 +429,7 @@
         bind:this={milestoneComponents["end"]}
         x={yearToX(2026)}
         {height}
+        {timelineY}
         label="2026"
         expandedInactive={true}
         expandedPathLength={expandedMilestonePathLength}

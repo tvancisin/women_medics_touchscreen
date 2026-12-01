@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
   import { cubicOut } from "svelte/easing";
-  import { tweened } from "svelte/motion";
   import { getCSV, getJson } from "./lib/utils/loaders";
   import { creditsByYear } from "./lib/utils/const";
   import AppIntro from "./lib/AppIntro.svelte";
@@ -40,21 +39,13 @@
   const timelineAdvanceYearsPerSecond = 50;
   const minimumTimelineAdvanceDurationMs = 600;
   const maximumTimelineAdvanceDurationMs = 3_000;
-  const margin = { top: 20, right: 40, bottom: 30, left: 40 };
+  const margin = { top: 20, right: 40, bottom: 60, left: 40 };
 
   // keeping the detail div inside screen
   const milestoneCardWidth = 400;
   const universityFoundedImageAspectRatio = 7272 / 5461;
-  const milestoneCardBottomOffset = 65;
-  const chartCardMarkerGap = 10;
-  const activeMilestoneStemTipBottomOffset = 60;
-  const milestoneCardStemGap =
-    milestoneCardBottomOffset - activeMilestoneStemTipBottomOffset;
-  const equalMedicalEducationCardBottomOffset = tweened(
-    milestoneCardBottomOffset,
-    { duration: 500, easing: cubicOut },
-  );
-  const milestoneCardTopClearance = 65;
+  const milestoneCardHeightRatio = 0.7;
+  const milestoneCardStemGap = 5;
   // Heading (22px), its vertical margins (13px), and the card's 5px top/bottom padding.
   const universityFoundedCardChromeHeight = 45;
   // The 1583 map credit occupies one line plus its vertical margins.
@@ -216,7 +207,6 @@
 
   let height = 0;
   let width = 0;
-  let womenMedicsMarkerY = 0;
   let garrettJourneyData: unknown = null;
   let barryJourneyData: unknown = null;
   let riotData: unknown = null;
@@ -278,11 +268,6 @@
   $: isReadyToEnter = readinessCount === readinessComplete.length && !loadError;
   $: loadingStatus = isReadyToEnter ? "Ready" : "Loading";
 
-  $: equalMedicalEducationCardBottomOffset.set(
-    pausedMilestoneId === "equal-medical-education"
-      ? height / 2 + milestoneCardStemGap
-      : milestoneCardBottomOffset,
-  );
   let womenMedicsData: Array<{ year: number; number: number }> = [];
   let menMedicsData: Array<{ year: number; number: number }> = [];
   $: activeCredits = creditsByYear.find(
@@ -453,29 +438,22 @@
   $: axisStart = margin.left;
   $: axisRight = axisStart + maxSpan;
   $: timelineDomainSpan = Math.max(1, timelineDomainEnd - timelineDomainStart);
-  $: universityFoundedAvailableHeight = Math.max(
+  $: milestoneCardHeight = height * milestoneCardHeightRatio;
+  $: milestoneCardBottomOffset = (height - milestoneCardHeight) / 2;
+  $: activeMilestoneStemTipBottomOffset = Math.max(
     0,
-    height - milestoneCardBottomOffset - milestoneCardTopClearance,
+    milestoneCardBottomOffset - milestoneCardStemGap,
   );
   $: universityFoundedPreferredWidth =
     Math.max(
       0,
-      universityFoundedAvailableHeight -
+      milestoneCardHeight -
         universityFoundedCardChromeHeight -
         universityFoundedMapCreditHeight,
     ) * universityFoundedImageAspectRatio;
   $: universityFoundedCardWidth = Math.min(
     universityFoundedPreferredWidth,
     Math.max(0, width - margin.left),
-  );
-  $: universityFoundedCardHeight = Math.min(
-    universityFoundedAvailableHeight,
-    Math.max(
-      0,
-      universityFoundedCardWidth / universityFoundedImageAspectRatio +
-        universityFoundedCardChromeHeight +
-        universityFoundedMapCreditHeight,
-    ),
   );
 
   const timelineZoomEase = (t: number) =>
@@ -638,10 +616,6 @@
         !isAdvancingTimeline &&
         timelineZoomFrameId === null &&
         timelineStretchFrameId === null &&
-        $equalMedicalEducationCardBottomOffset ===
-          (pausedMilestoneId === "equal-medical-education"
-            ? height / 2 + milestoneCardStemGap
-            : milestoneCardBottomOffset) &&
         backgroundMap?.isSettled() &&
         mainTimeline?.isSettled()
       ) {
@@ -979,6 +953,8 @@
   class:experience-active={hasEnteredExperience}
   bind:clientWidth={width}
   bind:clientHeight={height}
+  style:--milestone-card-height={`${milestoneCardHeight}px`}
+  style:--milestone-card-bottom={`${milestoneCardBottomOffset}px`}
   aria-hidden={!hasEnteredExperience}
   inert={!hasEnteredExperience}
 >
@@ -1067,7 +1043,6 @@
   {/if}
   <MainTimeline
     bind:this={mainTimeline}
-    bind:womenMedicsMarkerY
     {width}
     {height}
     {currentYear}
@@ -1082,9 +1057,7 @@
     {milestones}
     {pausedMilestoneId}
     {menComparisonRequested}
-    activeMilestoneStemTipBottomOffset={pausedMilestoneId === "international-female-medics"
-      ? height - womenMedicsMarkerY + chartCardMarkerGap - milestoneCardStemGap
-      : activeMilestoneStemTipBottomOffset}
+    {activeMilestoneStemTipBottomOffset}
     {womenDoctorsData}
     {womenMedicsData}
     {menMedicsData}
@@ -1093,7 +1066,10 @@
   />
 
   {#if currentYear === 1682}
-    <h2 class="timeline-year-heading">
+    <h2
+      class="timeline-year-heading"
+      style:bottom={`${height - timelineY + 30}px`}
+    >
       Edinburgh and Leith in 1682
       <br />
       John Adair's map of Midlothian, from around 1682
@@ -1104,7 +1080,6 @@
     <div
       class="milestone-card is-active milestone-card--chart-note milestone-card--chart-anchored"
       style:left={`${yearToX(1920)}px`}
-      style:bottom={`${height - womenMedicsMarkerY + chartCardMarkerGap}px`}
     >
       <p class="milestone-card-title">{chartNote1920.text}</p>
       <div class="milestone-map-section">
@@ -1121,7 +1096,6 @@
     <div
       class="milestone-card is-active milestone-card--chart-note milestone-card--chart-anchored"
       style:left={`${yearToX(1966)}px`}
-      style:bottom={`${height - womenMedicsMarkerY + chartCardMarkerGap}px`}
     >
       <p class="milestone-card-title">
         Let's compare the numbers with available data for men.
@@ -1140,19 +1114,9 @@
       class:milestone-card--split={splitMilestoneYears.has(year)}
       class:is-active={pausedMilestoneId === milestone.id}
       style:display={milestone.renderOnTimeline === false ? "none" : undefined}
-      style:bottom={`${
-        milestone.year === 1926
-          ? height - womenMedicsMarkerY + chartCardMarkerGap
-          : milestone.year === 1916
-            ? $equalMedicalEducationCardBottomOffset
-            : milestoneCardBottomOffset
-      }px`}
       style:left={`${clampedLeft(yearToX(milestone.year), year, milestone.year)}px`}
       style:width={year === 1583 && pausedMilestoneId === milestone.id
         ? `${universityFoundedCardWidth}px`
-        : undefined}
-      style:height={year === 1583 && pausedMilestoneId === milestone.id
-        ? `${universityFoundedCardHeight}px`
         : undefined}
     >
       <h1 class="milestone-card-heading">{milestone.label}</h1>
@@ -1494,7 +1458,6 @@
   .timeline-year-heading {
     position: absolute;
     left: 50%;
-    bottom: 60px;
     z-index: 2;
     width: max-content;
     max-width: calc(100vw - 32px);
@@ -1537,6 +1500,7 @@
 
   .milestone-card {
     position: absolute;
+    bottom: var(--milestone-card-bottom);
     z-index: 2;
     width: 30px;
     box-sizing: border-box;
@@ -1561,8 +1525,7 @@
 
   .milestone-card.is-active {
     width: 400px;
-    height: auto;
-    max-height: calc(100vh - 65px - 65px);
+    height: var(--milestone-card-height);
     pointer-events: auto;
     flex-direction: column;
     align-items: stretch;
@@ -1575,7 +1538,6 @@
 
   .milestone-card--edinburgh-forty.is-active {
     width: min(500px, calc(100vw - 32px));
-    height: calc(100vh - 65px - 65px);
     container-type: size;
   }
 
@@ -1626,6 +1588,8 @@
   .milestone-card-text-only {
     width: 100%;
     flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
     box-sizing: border-box;
     padding: 0 20px 20px;
     text-align: left;
@@ -1640,7 +1604,6 @@
 
   .milestone-card--university-founded.is-active {
     width: min(90vw, 800px);
-    height: calc(100vh - 65px - 65px);
     flex-direction: column;
     padding: 5px;
   }
@@ -1683,6 +1646,7 @@
     height: auto;
     flex: 0 1 auto;
     min-height: 0;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
   }

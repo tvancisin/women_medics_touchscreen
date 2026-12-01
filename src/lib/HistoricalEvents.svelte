@@ -9,10 +9,11 @@
   export let currentYear: number;
   export let domainStartYear: number;
   export let domainEndYear: number;
+  export let height: number;
   export let timelineY: number;
   export let yearToX: (year: number) => number;
 
-  const eventBandHeight = 50;
+  $: eventBandHeight = Math.max(0, height - timelineY);
   $: eventBandY = timelineY;
 </script>
 
