@@ -44,7 +44,7 @@
   // keeping the detail div inside screen
   const milestoneCardWidth = 400;
   const universityFoundedImageAspectRatio = 7272 / 5461;
-  const milestoneCardHeightRatio = 0.7;
+  const milestoneCardMaxHeightRatio = 0.7;
   const milestoneCardStemGap = 5;
   // Heading (22px), its vertical margins (13px), and the card's 5px top/bottom padding.
   const universityFoundedCardChromeHeight = 45;
@@ -207,6 +207,8 @@
 
   let height = 0;
   let width = 0;
+  let womenMedicsMarkerY = 0;
+  let milestoneCardHeights: Record<string, number> = {};
   let garrettJourneyData: unknown = null;
   let barryJourneyData: unknown = null;
   let riotData: unknown = null;
@@ -438,16 +440,21 @@
   $: axisStart = margin.left;
   $: axisRight = axisStart + maxSpan;
   $: timelineDomainSpan = Math.max(1, timelineDomainEnd - timelineDomainStart);
-  $: milestoneCardHeight = height * milestoneCardHeightRatio;
-  $: milestoneCardBottomOffset = (height - milestoneCardHeight) / 2;
+  $: milestoneCardMaxHeight = height * milestoneCardMaxHeightRatio;
+  $: milestoneCardTopOffset = (height - milestoneCardMaxHeight) / 2;
+  $: activeMilestoneCardHeight = pausedMilestoneId
+    ? (milestoneCardHeights[pausedMilestoneId] ?? milestoneCardMaxHeight)
+    : milestoneCardMaxHeight;
+  // Use the rendered border-box height so stems follow text wrapping, images,
+  // and viewport changes, including the two cards sharing the 1911 stem.
   $: activeMilestoneStemTipBottomOffset = Math.max(
     0,
-    milestoneCardBottomOffset - milestoneCardStemGap,
+    height - milestoneCardTopOffset - activeMilestoneCardHeight - milestoneCardStemGap,
   );
   $: universityFoundedPreferredWidth =
     Math.max(
       0,
-      milestoneCardHeight -
+      milestoneCardMaxHeight -
         universityFoundedCardChromeHeight -
         universityFoundedMapCreditHeight,
     ) * universityFoundedImageAspectRatio;
@@ -953,8 +960,8 @@
   class:experience-active={hasEnteredExperience}
   bind:clientWidth={width}
   bind:clientHeight={height}
-  style:--milestone-card-height={`${milestoneCardHeight}px`}
-  style:--milestone-card-bottom={`${milestoneCardBottomOffset}px`}
+  style:--milestone-card-max-height={`${milestoneCardMaxHeight}px`}
+  style:--milestone-card-top={`${milestoneCardTopOffset}px`}
   aria-hidden={!hasEnteredExperience}
   inert={!hasEnteredExperience}
 >
@@ -1043,6 +1050,7 @@
   {/if}
   <MainTimeline
     bind:this={mainTimeline}
+    bind:womenMedicsMarkerY
     {width}
     {height}
     {currentYear}
@@ -1078,8 +1086,10 @@
 
   {#if pausedMilestoneId === "pause-1920"}
     <div
-      class="milestone-card is-active milestone-card--chart-note milestone-card--chart-anchored"
-      style:left={`${yearToX(1920)}px`}
+      class="milestone-card is-active milestone-card--chart-note milestone-card--chart-right"
+      style:left={`${yearToX(1920) + 20}px`}
+      style:top={`${womenMedicsMarkerY}px`}
+      style:max-width={`${Math.max(0, width - yearToX(1920) - 36)}px`}
     >
       <p class="milestone-card-title">{chartNote1920.text}</p>
       <div class="milestone-map-section">
@@ -1092,13 +1102,17 @@
     </div>
   {/if}
 
-  {#if pausedMilestoneId === "pause-1966" && menComparisonRequested}
+  {#if pausedMilestoneId === "pause-1966" && !menComparisonRequested}
     <div
-      class="milestone-card is-active milestone-card--chart-note milestone-card--chart-anchored"
-      style:left={`${yearToX(1966)}px`}
+      class="milestone-card is-active milestone-card--chart-note milestone-card--chart-right"
+      style:left={`${yearToX(1966) + 20}px`}
+      style:top={`${womenMedicsMarkerY}px`}
+      style:max-width={`${Math.max(0, width - yearToX(1966) - 36)}px`}
     >
       <p class="milestone-card-title">
-        Let's compare the numbers with available data for men.
+        We don't yet have the women medics numbers past 1966. We do, however,
+        have the numbers for men medics dating back to 1836. click next to
+        see those.
       </p>
     </div>
   {/if}
@@ -1113,6 +1127,7 @@
       class:milestone-card--narrow={year === 1926}
       class:milestone-card--split={splitMilestoneYears.has(year)}
       class:is-active={pausedMilestoneId === milestone.id}
+      bind:offsetHeight={milestoneCardHeights[milestone.id]}
       style:display={milestone.renderOnTimeline === false ? "none" : undefined}
       style:left={`${clampedLeft(yearToX(milestone.year), year, milestone.year)}px`}
       style:width={year === 1583 && pausedMilestoneId === milestone.id
@@ -1124,6 +1139,7 @@
         <div
           class="university-founded-card-image"
           style:background-image={universityFoundedBackgroundImage}
+          style:aspect-ratio={universityFoundedImageAspectRatio}
         ></div>
         <p class="milestone-map-credit">{universityFoundedMapCredit}</p>
       {:else if year === 1726}
@@ -1500,7 +1516,7 @@
 
   .milestone-card {
     position: absolute;
-    bottom: var(--milestone-card-bottom);
+    top: var(--milestone-card-top);
     z-index: 2;
     width: 30px;
     box-sizing: border-box;
@@ -1525,7 +1541,8 @@
 
   .milestone-card.is-active {
     width: 400px;
-    height: var(--milestone-card-height);
+    height: auto;
+    max-height: var(--milestone-card-max-height);
     pointer-events: auto;
     flex-direction: column;
     align-items: stretch;
@@ -1538,6 +1555,7 @@
 
   .milestone-card--edinburgh-forty.is-active {
     width: min(500px, calc(100vw - 32px));
+    height: var(--milestone-card-max-height);
     container-type: size;
   }
 
@@ -1551,8 +1569,8 @@
     gap: 0.5rem;
   }
 
-  .milestone-card--chart-anchored {
-    transform: translateX(-50%);
+  .milestone-card--chart-right {
+    transform: translateY(-50%);
   }
 
   .milestone-card--chart-note .milestone-card-title {
@@ -1587,9 +1605,7 @@
 
   .milestone-card-text-only {
     width: 100%;
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
+    flex: 0 0 auto;
     box-sizing: border-box;
     padding: 0 20px 20px;
     text-align: left;
@@ -1615,7 +1631,7 @@
   .university-founded-card-image {
     width: calc(100% + 10px);
     min-height: 0;
-    flex: 1 1 0;
+    flex: 1 1 auto;
     margin: 0 -5px;
     background-color: #000;
     background-position: center;
@@ -1646,7 +1662,7 @@
     height: auto;
     flex: 0 1 auto;
     min-height: 0;
-    overflow-y: auto;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
   }
@@ -1660,10 +1676,16 @@
   }
 
   .milestone-card--split .milestone-card-split-image {
-    flex: 0 0 auto;
+    /* Reserve the text's natural height and shrink the image area first. */
+    flex: 0 1 auto;
     width: 100%;
+    max-height: 45vh;
     padding: 0.5rem;
-    align-items: center;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    place-items: center;
   }
 
   .milestone-card--split .milestone-card-split-text {
@@ -1681,20 +1703,15 @@
   }
 
   .milestone-image {
-    width: 100%;
+    width: auto;
     height: auto;
     max-width: 100%;
-    max-height: 45vh;
+    max-height: 100%;
     object-fit: contain;
     display: block;
     flex: 0 0 auto;
     min-height: 0;
     border-radius: 3px;
-  }
-
-  /* Let the 1911 photo fill the card width at its natural aspect ratio. */
-  .milestone-card--women-doctors-1911 .milestone-image {
-    max-height: none;
   }
 
   .career-chart {
@@ -1704,17 +1721,22 @@
     min-height: 0;
     box-sizing: border-box;
     padding: 18px;
-    overflow-y: auto;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
     text-align: left;
   }
 
   .career-country-list {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    flex: 0 1 auto;
+    min-height: 0;
+    gap: clamp(1px, 0.4vh, 5px);
   }
 
   .career-chart .milestone-card-title {
+    flex: 0 0 auto;
     margin-bottom: 12px;
   }
 
@@ -1723,13 +1745,14 @@
     grid-template-columns: minmax(92px, 1fr) minmax(110px, 2.25fr) 28px;
     gap: 8px;
     align-items: center;
-    min-height: 20px;
+    flex: 0 1 20px;
+    min-height: 0;
   }
 
   .career-country-name {
     min-width: 0;
     color: rgba(255, 255, 255, 0.9);
-    font-size: 11px;
+    font-size: clamp(8px, 1.5vh, 11px);
     line-height: 1.15;
     overflow-wrap: anywhere;
   }
@@ -1748,7 +1771,7 @@
 
   .career-country-count {
     color: rgba(255, 255, 255, 0.88);
-    font-size: 11px;
+    font-size: clamp(8px, 1.5vh, 11px);
     font-variant-numeric: tabular-nums;
     line-height: 1;
     text-align: right;

@@ -14,7 +14,8 @@
   export let menMedicsData: WomenMedicsDatum[] = [];
   export let menComparisonActive = false;
   export let showWomenMedicsMarker = false;
-  // Share the actual chart position with the HTML note anchored above it.
+  export let markerLabelOnLeft = false;
+  // Share the actual chart position with the HTML note beside it.
   export let markerY = 0;
 
   const chartPaddingBottom = 0;
@@ -346,7 +347,12 @@
     <path d={linePath} class="area-top-line" fill="none" />
   {/if}
   {#if showWomenMedicsMarker && currentValue !== null && currentYearIsVisible}
-    <text class="line-head-label" x={markerX + 8} y={markerY + 3}>
+    <text
+      class="line-head-label"
+      x={markerX + (markerLabelOnLeft ? -12 : 8)}
+      y={markerY + 3}
+      text-anchor={markerLabelOnLeft ? "end" : "start"}
+    >
       {markerLabel}
     </text>
   {/if}

@@ -8,6 +8,7 @@
   export let height = 0;
   export let timelineY: number;
   export let label = "";
+  export let labelOnLeft = false;
   export let active = false;
   export let activeMilestoneStemTipBottomOffset = 90;
   export let mutedInactiveLabel = false;
@@ -94,12 +95,14 @@
 />
 {#if label && !active}
   <g
-    transform="rotate(-90, {labelRotationX}, {endY})"
+    transform={labelOnLeft ? undefined : `rotate(-90, ${labelRotationX}, ${endY})`}
   >
     <rect
       class="event-label-background"
-      x={labelRotationX + labelBackgroundOffsetX}
-      y={endY - labelBackgroundCenterOffsetY - labelBackgroundHeight / 2}
+      x={labelOnLeft
+        ? labelTextAnchorX - 8 - labelBackgroundWidth
+        : labelRotationX + labelBackgroundOffsetX}
+      y={endY - (labelOnLeft ? 0 : labelBackgroundCenterOffsetY) - labelBackgroundHeight / 2}
       width={labelBackgroundWidth}
       height={labelBackgroundHeight}
       rx="2"
@@ -110,9 +113,11 @@
       class:inactive={!active}
       class:muted-inactive={mutedInactiveLabel}
       class:expanded-inactive={expandedInactive}
-      x={labelRotationX + labelTextOffsetX}
-      y={endY + 2}
-      text-anchor="start"
+      x={labelOnLeft
+        ? labelTextAnchorX - 8 - labelPaddingX
+        : labelRotationX + labelTextOffsetX}
+      y={endY + (labelOnLeft ? 5 : 2)}
+      text-anchor={labelOnLeft ? "end" : "start"}
     >
       {shortenedLabel}
     </text>

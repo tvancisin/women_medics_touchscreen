@@ -173,8 +173,7 @@
   $: milestoneComparison300StartX = yearToX(1726) + 5;
   $: milestoneComparison110StartX = yearToX(1916) + 5;
   $: milestoneComparisonEndX = yearToX(2026) - 5;
-  $: milestoneComparison1916LineY =
-    height - activeMilestoneStemTipBottomOffset + 20;
+  $: milestoneComparison1916LineY = height / 2;
   $: milestoneComparison1916StartX = yearToX(1726) + 5;
   $: milestoneComparison1916EndX = yearToX(1916) - 5;
   $: milestoneComparison1916LabelX =
@@ -385,6 +384,8 @@
       {menMedicsData}
       menComparisonActive={menComparisonRequested}
       showWomenMedicsMarker={isWomenMedicsChartMarkerActive}
+      markerLabelOnLeft={pausedMilestoneId === "pause-1920" ||
+        (pausedMilestoneId === "pause-1966" && !menComparisonRequested)}
     />
 
     {#each visibleMilestones as milestone (milestone.id)}
@@ -406,7 +407,7 @@
     {#if displayYear === 1916}
       <g
         class="milestone-comparison"
-        aria-label="110 years between 1726 and 1916"
+        aria-label="190 years between 1726 and 1916"
       >
         <line
           x1={milestoneComparison1916StartX}
@@ -431,6 +432,7 @@
         {height}
         {timelineY}
         label="2026"
+        labelOnLeft={true}
         expandedInactive={true}
         expandedPathLength={expandedMilestonePathLength}
       />
