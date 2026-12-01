@@ -2457,8 +2457,13 @@
       const idle = waitForMapIdle();
       map.flyTo({
         ...view,
-        duration: 0,
+        // Mapbox 3.24 divides by the simulated frame count when preloading.
+        // A zero duration produces 0/0 and an invalid camera matrix.
+        duration: 1,
         preloadOnly: true,
+        // Without this, reduced motion turns flyTo into a visible jumpTo
+        // and skips preloading. This request only loads tiles; it never animates.
+        essential: true,
       });
       await idle;
       onWarmupProgress(((index + 1) / storyCameraViews.length) * 0.95);

@@ -1370,6 +1370,10 @@
         </div>
       {:else if year === 1915}
         <div class="career-chart">
+          <div class="milestone-card-title">
+            The School and College for Medicine students ended up practicing all
+            around the world:
+          </div>
           {#if careerCountryCounts.length > 0}
             <div class="career-country-list">
               {#each careerCountryCounts as country (country.country)}
@@ -1744,6 +1748,10 @@
     display: flex;
     flex-direction: column;
     gap: 5px;
+  }
+
+  .career-chart .milestone-card-title {
+    margin-bottom: 12px;
   }
 
   .career-country-row {
