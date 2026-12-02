@@ -13,6 +13,7 @@
     getWomenDoctorsWarLocationFeatures,
   } from "./utils/featureBuilders";
   import { createHistoricalRasterOverlay } from "./utils/rasterOverlay";
+  import MapInstructions from "./MapInstructions.svelte";
 
   const baseUrl = import.meta.env.BASE_URL;
   const publicUrl = (path: string) => `${baseUrl}${path}`;
@@ -1766,6 +1767,12 @@
       !mapOverlay1682.hasLayer())
   ) {
     mapOverlay1682.show();
+    map.flyTo({
+      center: [-3.18, 55.95],
+      zoom: 11.5,
+      duration: 3000,
+      essential: true,
+    });
   }
 
   // Fade the map away gradually once the timeline resumes.
@@ -2508,6 +2515,7 @@
   style:opacity={currentYear < 1916 || showInternationalMedics1926 ? 1 : 0}
 >
   <div bind:this={mapContainer} class="map"></div>
+  <MapInstructions />
 </div>
 
 <style>

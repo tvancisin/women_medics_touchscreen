@@ -35,16 +35,11 @@
       fill="#fff"
       aria-label={event.description}
     />
+    <!-- Keep each event on a stable alternating row as the timeline advances. -->
     <text
       class="event-label"
       x={x2 - 5}
-      y={eventBandY +
-        eventBandHeight -
-        5 -
-        (event.description === "FIRST MICROORGANISMS OBSERVED" ||
-        event.description === "LONDON-EDINBURGH RAIL"
-          ? 13
-          : 0)}
+      y={eventBandY + eventBandHeight - 5 - (index % 2) * 18}
       text-anchor={event.startYear <= domainStartYear ? "start" : "end"}
     >
       {event.description}

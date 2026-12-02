@@ -8,7 +8,6 @@
   import BackgroundMap from "./lib/BackgroundMap.svelte";
   import MainTimeline from "./lib/MainTimeline.svelte";
 
-
   const baseUrl = import.meta.env.BASE_URL;
   const publicUrl = (path: string) => `${baseUrl}${path}`;
 
@@ -36,7 +35,7 @@
   const timelineAdvanceYearsPerSecond = 50;
   const minimumTimelineAdvanceDurationMs = 600;
   const maximumTimelineAdvanceDurationMs = 3_000;
-  const margin = { top: 20, right: 40, bottom: 120, left: 40 };
+  const margin = { top: 20, right: 40, bottom: 90, left: 40 };
 
   // keeping the detail div inside screen
   const milestoneCardWidth = 400;
@@ -173,6 +172,7 @@
       year: 1926,
       contentYear: 1926,
       label: "",
+      renderOnTimeline: false,
     },
     {
       id: "pause-1966",
@@ -184,7 +184,7 @@
   ];
 
   const splitMilestoneYears = new Set([
-    1809, 1862, 1867, 1870, 1875, 1886, 1889, 1911, 1926,
+    1809, 1862, 1867, 1870, 1875, 1886, 1889, 1911,
   ]);
   const universityFoundedMapCredit =
     creditsByYear.find((credits) => credits.year === 1583)?.map ?? "";
@@ -446,7 +446,10 @@
   // and viewport changes, including the two cards sharing the 1911 stem.
   $: activeMilestoneStemTipBottomOffset = Math.max(
     0,
-    height - milestoneCardTopOffset - activeMilestoneCardHeight - milestoneCardStemGap,
+    height -
+      milestoneCardTopOffset -
+      activeMilestoneCardHeight -
+      milestoneCardStemGap,
   );
   $: universityFoundedPreferredWidth =
     Math.max(
@@ -554,8 +557,8 @@
   $: if (
     enableTimelineSpreading &&
     isTimelineStretched !==
-    (currentYear >= timelineStretchTriggerYear &&
-      currentYear < timelineStretchResetYear)
+      (currentYear >= timelineStretchTriggerYear &&
+        currentYear < timelineStretchResetYear)
   ) {
     isTimelineStretched = !isTimelineStretched;
     startTimelineStretch(isTimelineStretched ? 1 : 0);
@@ -696,7 +699,9 @@
     isAdvancingTimeline = true;
 
     const step = (now: number) => {
-      const progress = Math.min(1, (now - startedAt) / duration);
+      // A RAF timestamp can precede the click handler's performance.now().
+      // Keep the first frame at the starting year so its stem stays mounted.
+      const progress = Math.min(1, Math.max(0, (now - startedAt) / duration));
       currentYear = fromYear + (targetYear - fromYear) * cubicOut(progress);
 
       if (progress < 1) {
@@ -714,10 +719,7 @@
   };
 
   const handleNextMilestone = () => {
-    if (
-      pausedMilestoneId === "pause-1966" &&
-      !menComparisonRequested
-    ) {
+    if (pausedMilestoneId === "pause-1966" && !menComparisonRequested) {
       menComparisonRequested = true;
       isStepReady = false;
       stepError = "";
@@ -1081,9 +1083,9 @@
   {#if pausedMilestoneId === "pause-1920"}
     <div
       class="milestone-card is-active milestone-card--chart-note milestone-card--chart-right"
-      style:left={`${yearToX(1920) + 20}px`}
+      style:left={`${yearToX(1920)}px`}
       style:top={`${womenMedicsMarkerY}px`}
-      style:max-width={`${Math.max(0, width - yearToX(1920) - 36)}px`}
+      style:max-width={`${Math.max(0, width - yearToX(1920) - 20)}px`}
     >
       <p class="milestone-card-title">{chartNote1920.text}</p>
       <div class="milestone-map-section">
@@ -1096,17 +1098,33 @@
     </div>
   {/if}
 
+  {#if pausedMilestoneId === "international-female-medics"}
+    <div
+      class="milestone-card is-active milestone-card--chart-note milestone-card--chart-right"
+      style:left={`${yearToX(1926)}px`}
+      style:top={`${womenMedicsMarkerY}px`}
+      style:max-width={`${Math.max(0, width - yearToX(1926) - 20)}px`}
+    >
+      <p class="milestone-card-title">
+        Tess Rodrigues from the Heritage Collections recently transcribed and
+        digitized the 1925-26 Matriculation Roll, which allowed to see a much
+        fuller picture of the student body. The map shows the birth locations of
+        female student medics.
+      </p>
+    </div>
+  {/if}
+
   {#if pausedMilestoneId === "pause-1966" && !menComparisonRequested}
     <div
       class="milestone-card is-active milestone-card--chart-note milestone-card--chart-right"
-      style:left={`${yearToX(1966) + 20}px`}
+      style:left={`${yearToX(1966)}px`}
       style:top={`${womenMedicsMarkerY}px`}
-      style:max-width={`${Math.max(0, width - yearToX(1966) - 36)}px`}
+      style:max-width={`${Math.max(0, width - yearToX(1966) - 20)}px`}
     >
       <p class="milestone-card-title">
         We don't yet have the women medics numbers past 1966. We do, however,
-        have the numbers for men medics dating back to 1836. click next to
-        see those.
+        have the numbers for men medics dating back to 1836. click next to see
+        those.
       </p>
     </div>
   {/if}
@@ -1118,7 +1136,6 @@
       class:milestone-card--university-founded={year === 1583}
       class:milestone-card--edinburgh-forty={year === 1869}
       class:milestone-card--women-doctors-1911={year === 1911}
-      class:milestone-card--narrow={year === 1926}
       class:milestone-card--split={splitMilestoneYears.has(year)}
       class:is-active={pausedMilestoneId === milestone.id}
       bind:offsetHeight={milestoneCardHeights[milestone.id]}
@@ -1128,7 +1145,9 @@
         ? `${universityFoundedCardWidth}px`
         : undefined}
     >
-      <h1 class="milestone-card-heading">{milestone.label}</h1>
+      <h1 class="milestone-card-heading">
+        {milestone.label.replace(/\s+(?:in\s+)?\d{4}$/, "")}
+      </h1>
       {#if year === 1583}
         <div
           class="university-founded-card-image"
@@ -1379,25 +1398,6 @@
             separately from men.
           </div>
         </div>
-      {:else if year === 1926}
-        <div class="milestone-card-split-layout">
-          <!-- <div class="milestone-card-split-half milestone-card-split-image">
-            <img
-              class="milestone-image"
-              src={publicUrl("img/1926_matriculation.jpg")}
-              alt="Open pages from the University of Edinburgh matriculation album, 1926"
-            />
-          </div> -->
-          <div class="milestone-card-split-half milestone-card-split-text">
-            <div class="milestone-card-title">
-              Tess Rodrigues from the Heritage Collections recently transcribed
-              the 1925-26 Matriculation Roll and transferred the data into a
-              machine-processable form, which enabled us to see a much fuller
-              picture of the student body. The map shows the birth locations of
-              female student medics.
-            </div>
-          </div>
-        </div>
         <!-- 1919 milestone temporarily disabled.
       {:else if year === womenDoctorsWarMilestoneYear}
         <div class="milestone-card-split-layout">
@@ -1453,8 +1453,8 @@
 
   .site-logo {
     position: absolute;
-    top: 2px;
-    left: 2px;
+    top: 5px;
+    left: 5px;
     z-index: 3;
     height: 60px;
     pointer-events: none;
@@ -1543,10 +1543,6 @@
     justify-content: flex-start;
   }
 
-  .milestone-card--narrow.is-active {
-    width: 300px;
-  }
-
   .milestone-card--edinburgh-forty.is-active {
     width: min(500px, calc(100vw - 32px));
     height: var(--milestone-card-max-height);
@@ -1564,7 +1560,8 @@
   }
 
   .milestone-card--chart-right {
-    transform: translateY(-50%);
+    /* Keep the card above the count badge, with a clear gap between them. */
+    transform: translateY(calc(-100% - 24px));
   }
 
   .milestone-card--chart-note .milestone-card-title {

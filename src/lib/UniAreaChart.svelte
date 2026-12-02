@@ -14,9 +14,9 @@
   export let menMedicsData: WomenMedicsDatum[] = [];
   export let menComparisonActive = false;
   export let showWomenMedicsCount = false;
-  export let markerLabelOnLeft = false;
-  // Share the actual chart position with the HTML note beside it.
+  // Share the chart tip and count with the HTML overlays above the chart.
   export let markerY = 0;
+  export let countLabel = "";
 
   const chartPaddingBottom = 0;
   const chartPaddingTop = 50;
@@ -281,14 +281,18 @@
   };
 
   $: currentValue = interpolateValueAtYear(sortedData, currentYear);
-  $: markerX = yearToX(currentYear);
   $: markerY = currentValue === null ? timelineY : yScale(currentValue);
-  $: markerLabel =
-    currentValue === null
-      ? ""
-      : `${Math.round(currentValue)} women medics`;
   $: currentYearIsVisible =
     currentYear >= domainStartYear && currentYear <= domainEndYear;
+  $: countLabel =
+    currentYear >= 1914 &&
+    visibleData.length > 1 &&
+    areaPath &&
+    showWomenMedicsCount &&
+    currentValue !== null &&
+    currentYearIsVisible
+      ? `${Math.round(currentValue)} women medics`
+      : "";
 </script>
 
 {#if showMenMissingness}
@@ -346,16 +350,6 @@
   {#if linePath}
     <path d={linePath} class="area-top-line" fill="none" />
   {/if}
-  {#if showWomenMedicsCount && currentValue !== null && currentYearIsVisible}
-    <text
-      class="line-head-label"
-      x={markerX + (markerLabelOnLeft ? -12 : 8)}
-      y={markerY + 3}
-      text-anchor={markerLabelOnLeft ? "end" : "start"}
-    >
-      {markerLabel}
-    </text>
-  {/if}
   <!-- {#if projectionPath}
     <path d={projectionPath} class="projection-line" fill="none" />
   {/if} -->
@@ -410,7 +404,7 @@
     class="line-head-label men-line-head-label"
     x={yearToX(menDrawYear) + 8}
     y={yScale(menCurrentValue) + 3}
-  >{Math.floor(menDrawYear)} · {Math.round(menCurrentValue)} men medics</text>
+  >{Math.round(menCurrentValue)} men medics</text>
 {/if}
 
 <style>
@@ -484,7 +478,8 @@
 
   .line-head-label {
     fill: #fff;
-    font-size: 11px;
+    font-size: 14px;
+    font-weight: 600;
     pointer-events: none;
   }
   .projection-line {

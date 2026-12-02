@@ -65,6 +65,20 @@
   let inactiveMilestoneLabelXs = new Map<string, number>();
   let milestoneComponents: Record<string, Milestone | null> = {};
   let uniAreaChart: UniAreaChart;
+  let womenMedicsCountLabel = "";
+  let yearLabelWidth = 60;
+
+  function measureYearLabel(element: SVGTextElement) {
+    const updateWidth = () => {
+      // Include the outline so the visible text stays inside the right margin.
+      yearLabelWidth = Math.ceil(element.getComputedTextLength()) + 2;
+    };
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(element);
+    updateWidth();
+    return { destroy: () => observer.disconnect() };
+  }
+
   export const isSettled = () =>
     (uniAreaChart?.isSettled() ?? true) &&
     Object.values(milestoneComponents).every(
@@ -262,7 +276,9 @@
       {#if !(timelineStretchProgress > 0 && year === 1900)}
         <g class="tick" transform={`translate(${yearToX(year)}, ${timelineY})`}>
           <line x1="0" y1="0" x2="0" y2={tickLength}></line>
-          <text x="0" y={tickLength + 16} text-anchor="middle">{year}</text>
+          {#if year !== startYear}
+            <text x="0" y={tickLength + 20} text-anchor="middle">{year}</text>
+          {/if}
         </g>
       {/if}
     {/each}
@@ -311,6 +327,7 @@
     <UniAreaChart
       bind:this={uniAreaChart}
       bind:markerY={womenMedicsMarkerY}
+      bind:countLabel={womenMedicsCountLabel}
       {width}
       {currentYear}
       domainStartYear={timelineDomainStart}
@@ -321,8 +338,6 @@
       {menMedicsData}
       menComparisonActive={menComparisonRequested}
       {showWomenMedicsCount}
-      markerLabelOnLeft={pausedMilestoneId === "pause-1920" ||
-        (pausedMilestoneId === "pause-1966" && !menComparisonRequested)}
     />
 
     {#each visibleMilestones as milestone (milestone.id)}
@@ -421,9 +436,33 @@
         stroke="black"
         stroke-width="2"
       ></circle>
+      {#if currentYear < endYear}
+        <!-- Stop at the right margin; the final year is already on its stem. -->
+        <text
+          use:measureYearLabel
+          class="current-year-label"
+          x={Math.min(currentYearX + 8, width - yearLabelWidth - 5)}
+          y={timelineY + 27}
+          text-anchor="start"
+        >
+          {displayYear}
+        </text>
+      {/if}
     {/if}
   {/if}
 </svg>
+
+<!-- Render outside the SVG so cards and other chart layers cannot hide the count. -->
+{#if width > 0 && height > 0 && womenMedicsCountLabel}
+  <div
+    class="women-medics-count"
+    style:left={`${currentYearX}px`}
+    style:top={`${womenMedicsMarkerY}px`}
+    style:max-width={`${Math.max(0, width - currentYearX - 20)}px`}
+  >
+    {womenMedicsCountLabel}
+  </div>
+{/if}
 
 <style>
   svg {
@@ -436,6 +475,22 @@
   .domain {
     stroke: rgb(255, 255, 255);
     stroke-width: 2px;
+  }
+
+  .women-medics-count {
+    position: absolute;
+    z-index: 4;
+    width: max-content;
+    box-sizing: border-box;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: #000;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    transform: translateY(-50%);
+    pointer-events: none;
   }
 
   .timeline-underlay {
@@ -458,6 +513,18 @@
     fill: #fff;
     font-size: 16px;
     font-weight: 500;
+  }
+
+  .current-year-label {
+    fill: #fff;
+    font-size: 24px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.06em;
+    stroke: #000;
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    paint-order: stroke fill;
   }
 
   .milestone-comparison line {
