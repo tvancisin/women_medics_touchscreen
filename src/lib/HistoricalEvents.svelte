@@ -62,8 +62,8 @@
     pointer-events: none;
   }
   .event-label {
-    fill: rgb(214, 214, 214);
-    font-size: 10px;
+    fill: rgb(255, 255, 255);
+    font-size: 12px;
     pointer-events: none;
   }
 </style>

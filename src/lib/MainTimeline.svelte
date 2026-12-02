@@ -167,8 +167,7 @@
 
     return labelXs;
   })();
-  $: milestoneComparison300LineY =
-    timelineY - expandedMilestonePathLength + 20;
+  $: milestoneComparison300LineY = timelineY - expandedMilestonePathLength + 20;
   $: milestoneComparison110LineY = milestoneComparison300LineY + 40;
   $: milestoneComparison300StartX = yearToX(1726) + 5;
   $: milestoneComparison110StartX = yearToX(1916) + 5;
@@ -199,7 +198,7 @@
         <path d="M 0 0 L 10 5 L 0 10 z" class="milestone-comparison-arrow" />
       </marker>
     </defs>
-    <!-- gradient -->
+    <!-- shaded background above  -->
     <rect
       x="0"
       y={timelineY - 25}
@@ -208,7 +207,8 @@
       fill="rgba(0, 0, 0, 0.2)"
       aria-hidden="true"
     ></rect>
-    <!-- timeline background -->
+
+    <!-- background below -->
     <rect
       class="timeline-background"
       x="0"
@@ -229,22 +229,6 @@
         height={womenMedicalEducationPeriodHeight}
         aria-label="Women's medical education period, 1886 to 1911"
       ></rect>
-      <!-- <line
-        class="women-medical-education-period-edge"
-        x1={yearToX(womenMedicalEducationPeriodStartYear)}
-        y1={timelineY}
-        x2={yearToX(womenMedicalEducationPeriodStartYear)}
-        y2={height}
-        aria-hidden="true"
-      ></line>
-      <line
-        class="women-medical-education-period-edge"
-        x1={yearToX(womenMedicalEducationPeriodEndYear)}
-        y1={timelineY}
-        x2={yearToX(womenMedicalEducationPeriodEndYear)}
-        y2={height}
-        aria-hidden="true"
-      ></line> -->
       <text
         class="women-medical-education-period-label"
         x={yearToX(womenMedicalEducationPeriodStartYear) - 14}
@@ -279,7 +263,7 @@
       >
     {/if}
 
-    <g class="timeline-underlay" aria-hidden="true">
+    <!-- <g class="timeline-underlay" aria-hidden="true">
       <line
         class="domain"
         x1={axisStart}
@@ -308,8 +292,7 @@
           <line x1="0" y1="0" x2="0" y2={tickLength}></line>
         </g>
       {/each}
-    </g>
-
+    </g> -->
 
     {#if currentYear >= 1583}
       <line
@@ -478,9 +461,7 @@
     {#if isCurrentYearInTimelineDomain && !isDoctorsChartMarkerActive}
       <circle
         cx={currentYearX}
-        cy={isWomenMedicsChartMarkerActive
-          ? womenMedicsMarkerY
-          : timelineY}
+        cy={isWomenMedicsChartMarkerActive ? womenMedicsMarkerY : timelineY}
         r="7"
         fill="#fff"
         stroke="black"

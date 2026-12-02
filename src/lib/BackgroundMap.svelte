@@ -141,7 +141,6 @@
     lineColor?: string;
     lineOpacity?: number;
     lineWidth?: number;
-    durationMs?: number;
     reverse?: boolean;
   };
 
@@ -220,8 +219,9 @@
   const historicalMapOverlayOpacity = 0.9;
   const historicalMapOverlayFadeDurationMs = 900;
   const mapOverlay1682FadeDurationMs = 1_000;
-  const animatedLineDurationMs = 20_000;
-  const studentPathAnimationDurationMs = 6_000;
+  const pathAnimationDelayMs = 500;
+  // Every map route finishes in three seconds, regardless of waypoint count or frame rate.
+  const animatedLineDurationMs = 3_000;
   const womenDoctors1911PhotoId = "women-doctors-1911-photo";
   const womenDoctors1911PhotoBirthplaceConnections: PhotoBirthplaceConnection[] =
     [
@@ -354,90 +354,23 @@
     const fullCoords = getLineCoordinates(journeyData);
     if (!fullCoords || fullCoords.length < 2) return false;
 
-    cancelPathAnimation(lineLayerId);
-
-    // Start with a zero-length line so the animation visibly draws from the first waypoint.
-    if (!map.getSource(sourceId)) {
-      map.addSource(sourceId, {
-        type: "geojson",
-        data: {
-          type: "Feature",
-          properties: {},
-          geometry: {
-            type: "LineString",
-            coordinates: [fullCoords[0], fullCoords[0]],
-          },
-        },
-      });
-    }
-
-    if (!map.getLayer(lineLayerId)) {
-      map.addLayer({
-        id: lineLayerId,
-        type: "line",
-        source: sourceId,
-        layout: { "line-join": "round", "line-cap": "round" },
-        paint: {
-          "line-color": lineColor,
-          "line-width": 1,
-          "line-opacity": 0.95,
-        },
-      });
-    }
-
-    const source = map.getSource(sourceId) as mapboxgl.GeoJSONSource;
-    source.setData({
-      type: "Feature",
-      properties: {},
-      geometry: {
-        type: "LineString",
-        coordinates: [fullCoords[0], fullCoords[0]],
-      },
-    });
-
-    // Lower values draw faster; each route segment gets the same visual time.
-    const framesPerSegment = 4;
-    let frame = 0;
-
-    const step = () => {
-      const totalFrames = (fullCoords.length - 1) * framesPerSegment;
-      if (frame >= totalFrames) {
-        source.setData({
+    // Journey files may contain a single Feature. Normalize them so every
+    // route uses the same three-second drawing and cancellation lifecycle.
+    return animateGeoJsonLineLayer({
+      rawData: {
+        type: "FeatureCollection",
+        features: [{
           type: "Feature",
           properties: {},
           geometry: { type: "LineString", coordinates: fullCoords },
-        });
-        pathAnimationFrames.delete(lineLayerId);
-        return;
-      }
-
-      const segmentIndex = Math.floor(frame / framesPerSegment);
-      const t = (frame % framesPerSegment) / framesPerSegment;
-
-      const from = fullCoords[segmentIndex] as [number, number];
-      const to = fullCoords[segmentIndex + 1] as [number, number];
-
-      // Interpolate between waypoints so the line grows smoothly, not point by point.
-      const interpolated: [number, number] = [
-        from[0] + (to[0] - from[0]) * t,
-        from[1] + (to[1] - from[1]) * t,
-      ];
-
-      // Keep all previous waypoints + current interpolated position
-      const coords = [...fullCoords.slice(0, segmentIndex + 1), interpolated];
-
-      source.setData({
-        type: "Feature",
-        properties: {},
-        geometry: { type: "LineString", coordinates: coords },
-      });
-
-      frame++;
-      pathAnimationFrames.set(lineLayerId, requestAnimationFrame(step));
-    };
-
-    pathAnimationFrames.set(lineLayerId, requestAnimationFrame(step));
-    return true;
+        }],
+      },
+      sourceId,
+      layerId: lineLayerId,
+      milestoneYear: currentYear,
+      lineColor,
+      lineOpacity: 0.95,
+    });
   };
 
   // Mapbox layer/source helpers. These are deliberately small so timeline
@@ -1690,7 +1623,6 @@
     lineColor = "white",
     lineOpacity = 0.5,
     lineWidth = 1,
-    durationMs = animatedLineDurationMs,
     reverse = false,
   }: AnimatedLineConfig) {
     if (!map || !styleReady || !isGeoJsonData(rawData)) {
@@ -1736,10 +1668,16 @@
     }
 
     const source = map.getSource(sourceId) as mapboxgl.GeoJSONSource;
-    const startedAt = performance.now();
+    // Map effects now begin on arrival. Leave the card visible for half a
+    // second before drawing; keep the waiting RAF tracked to block navigation.
+    const startedAt = performance.now() + pathAnimationDelayMs;
 
     const step = (now: number) => {
-      const progress = Math.min(1, (now - startedAt) / durationMs);
+      if (now < startedAt) {
+        pathAnimationFrames.set(layerId, requestAnimationFrame(step));
+        return;
+      }
+      const progress = Math.min(1, (now - startedAt) / animatedLineDurationMs);
       const nextData = getAnimatedLineFeatureCollection(
         rawData,
         progress,
@@ -1979,7 +1917,6 @@
       layerId: firstClassesPathsLayerId,
       milestoneYear: firstClassesYear,
       lineColor: "black",
-      durationMs: studentPathAnimationDurationMs,
     });
   }
 
@@ -2072,7 +2009,6 @@
       lineColor: "black",
       lineOpacity: 1,
       lineWidth: 5,
-      durationMs: 10000,
     });
   }
 
@@ -2133,7 +2069,6 @@
       layerId: physiologyPathsLayerId,
       milestoneYear: physiologyYear,
       lineColor: "black",
-      durationMs: studentPathAnimationDurationMs,
     });
   }
 

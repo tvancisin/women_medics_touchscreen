@@ -17,13 +17,13 @@ export const historicalEvents = [
   {
     startYear: 1840,
     endYear: 1850,
-    description: "LONDON-EDINBURGH RAIL",
+    description: "LONDON-EDINBURGH RAILWAY",
   },
-  {
-    startYear: 1879,
-    endYear: 1880,
-    description: "ROYAL INFIRMARY (NOW EFI)",
-  },
+  // {
+  //   startYear: 1879,
+  //   endYear: 1880,
+  //   description: "ROYAL INFIRMARY (NOW EFI)",
+  // },
 
   // {
   //   startYear: 1884,

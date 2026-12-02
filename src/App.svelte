@@ -652,6 +652,10 @@
     currentYear = milestone?.year ?? endYear;
     pausedAtYear = milestone?.year ?? null;
     pausedMilestoneId = milestone?.id ?? null;
+    // Start the destination's map effects with its card, after the timeline
+    // circle arrives. Intermediate years must not trigger map effects.
+    mapYear = milestone?.year ?? endYear;
+    mapMilestoneId = milestone?.id ?? null;
     waitForStep();
   };
 
@@ -668,11 +672,6 @@
     navigationDirection = index < activeMilestoneIndex ? -1 : 1;
     isStepReady = false;
     stepError = "";
-    // Only the destination drives map layers/camera; passing an intermediate
-    // integer year while rewinding must not start another milestone's effects.
-    mapYear = milestone?.year ?? endYear;
-    mapMilestoneId = milestone?.id ?? null;
-
     if (timelineAdvanceFrameId !== null) {
       cancelAnimationFrame(timelineAdvanceFrameId);
     }
@@ -1074,10 +1073,7 @@
   />
 
   {#if currentYear === 1682}
-    <h2
-      class="timeline-year-heading"
-      style:bottom={`${height - timelineY + 30}px`}
-    >
+    <h2 class="timeline-year-heading">
       Edinburgh and Leith in 1682
       <br />
       John Adair's map of Midlothian, from around 1682
@@ -1473,18 +1469,18 @@
 
   .timeline-year-heading {
     position: absolute;
+    top: 20px;
     left: 50%;
     z-index: 2;
     width: max-content;
     max-width: calc(100vw - 32px);
     margin: 0;
-    padding: 5px;
+    padding: 5px 10px;
     border-radius: 5px;
     background-color: rgba(0, 0, 0, 0.7);
     color: white;
-    font-size: 12px;
-    font-weight: 400;
-    font-style: italic;
+    font-size: 14px;
+    font-weight: 600;
     line-height: 1.25;
     transform: translateX(-50%);
     pointer-events: none;

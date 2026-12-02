@@ -135,7 +135,7 @@
   .doctor-area-line {
     fill: none;
     stroke: rgba(254, 254, 254, 0.95);
-    stroke-width: 1.5;
+    stroke-width: 1;
   }
 
   .doctor-line-head {
