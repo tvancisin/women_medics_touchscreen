@@ -13,7 +13,7 @@
   export let womenMedicsData: WomenMedicsDatum[] = [];
   export let menMedicsData: WomenMedicsDatum[] = [];
   export let menComparisonActive = false;
-  export let showWomenMedicsMarker = false;
+  export let showWomenMedicsCount = false;
   export let markerLabelOnLeft = false;
   // Share the actual chart position with the HTML note beside it.
   export let markerY = 0;
@@ -158,7 +158,7 @@
         d.year >= domainStartYear &&
         d.year <= domainEndYear,
     );
-    // Include the moving tip so the area, line and circle stay attached
+    // Include the moving tip so the area, line and count stay attached
     // between recorded years, without changing the underlying data.
     const previous = visible.at(-1);
     if (
@@ -346,7 +346,7 @@
   {#if linePath}
     <path d={linePath} class="area-top-line" fill="none" />
   {/if}
-  {#if showWomenMedicsMarker && currentValue !== null && currentYearIsVisible}
+  {#if showWomenMedicsCount && currentValue !== null && currentYearIsVisible}
     <text
       class="line-head-label"
       x={markerX + (markerLabelOnLeft ? -12 : 8)}
@@ -406,12 +406,6 @@
 {/if}
 
 {#if showMenComparison && menCurrentValue !== null && currentYear <= menChartEndYear && menDrawYear >= domainStartYear && menDrawYear <= domainEndYear}
-  <circle
-    class="line-head men-line-head"
-    cx={yearToX(menDrawYear)}
-    cy={yScale(menCurrentValue)}
-    r="4"
-  />
   <text
     class="line-head-label men-line-head-label"
     x={yearToX(menDrawYear) + 8}
@@ -486,10 +480,6 @@
     fill: rgba(125, 211, 252, 0.7);
     font-size: 11px;
     pointer-events: none;
-  }
-
-  .line-head {
-    fill: #fff;
   }
 
   .line-head-label {

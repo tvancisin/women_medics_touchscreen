@@ -9,9 +9,6 @@
   import MainTimeline from "./lib/MainTimeline.svelte";
 
 
-  // todo 
-  // the travelling circle jumps up to 1886-1911 numbers and the same for 1916 onwards
-
   const baseUrl = import.meta.env.BASE_URL;
   const publicUrl = (path: string) => `${baseUrl}${path}`;
 
@@ -39,7 +36,7 @@
   const timelineAdvanceYearsPerSecond = 50;
   const minimumTimelineAdvanceDurationMs = 600;
   const maximumTimelineAdvanceDurationMs = 3_000;
-  const margin = { top: 20, right: 40, bottom: 60, left: 40 };
+  const margin = { top: 20, right: 40, bottom: 120, left: 40 };
 
   // keeping the detail div inside screen
   const milestoneCardWidth = 400;
@@ -555,6 +552,7 @@
   };
 
   $: if (
+    enableTimelineSpreading &&
     isTimelineStretched !==
     (currentYear >= timelineStretchTriggerYear &&
       currentYear < timelineStretchResetYear)

@@ -41,6 +41,11 @@ export const historicalEvents = [
   //   description: "SUFFRAGE"
   // },
   {
+    startYear: 1886,
+    endYear: 1911,
+    description: "NON-UNIVERSITY MEDICAL EDUCATION",
+  },
+  {
     startYear: 1914,
     endYear: 1918,
     description: "WW1",

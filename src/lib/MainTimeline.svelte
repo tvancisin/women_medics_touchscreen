@@ -43,12 +43,11 @@
   const activeMilestoneLabelGap = 6;
   const womenMedicsAreaChartStartYear = 1914;
   const womenMedicsAreaChartOverlapYear = 1916;
-  const womenMedicsMarkerStartYear = 1916;
-  const womenMedicsMarkerEndYear = 1966;
+  const womenMedicsCountStartYear = 1916;
+  const womenMedicsCountEndYear = 1966;
   const areaChartMilestoneLabelGap = 1;
   const womenMedicalEducationPeriodStartYear = 1886;
   const womenMedicalEducationPeriodEndYear = 1911;
-  const womenMedicalEducationPeriodHeight = 70;
   // Every other year gives 12 evenly spaced interior ticks instead of 24.
   const womenMedicalEducationPeriodTickYears = Array.from(
     {
@@ -83,7 +82,9 @@
   };
 
   $: currentYearX = yearToX(currentYear);
-  $: expandedMilestonePathLength = height - 100;
+  // Keep the expanded stem 40px below the top when the timeline moves;
+  // clamp its length so it cannot turn negative in a very short viewport.
+  $: expandedMilestonePathLength = Math.max(0, timelineY - 40);
   $: yearCounterPanelX = currentYearX;
   $: yearCounterTextX = yearCounterPanelX;
   $: yearsSinceUniversityEstablished = Math.max(
@@ -103,15 +104,13 @@
   $: displayYear = Math.floor(currentYear);
   $: isCurrentYearInTimelineDomain =
     currentYear >= timelineDomainStart && currentYear <= timelineDomainEnd;
-  // During the expanded medical-education period, the doctors chart takes
-  // ownership of the travelling marker. The endpoints deliberately hand off
-  // at 1886 and back at 1911.
-  $: isDoctorsChartMarkerActive =
+  // Chart counts follow the data while the travelling circle stays on the timeline.
+  $: showDoctorsCount =
     currentYear >= womenMedicalEducationPeriodStartYear &&
     currentYear < womenMedicalEducationPeriodEndYear;
-  $: isWomenMedicsChartMarkerActive =
-    currentYear >= womenMedicsMarkerStartYear &&
-    currentYear <= womenMedicsMarkerEndYear;
+  $: showWomenMedicsCount =
+    currentYear >= womenMedicsCountStartYear &&
+    currentYear <= womenMedicsCountEndYear;
   const buildRenderedMilestones = (maximumYear = Number.POSITIVE_INFINITY) => {
     const milestonesByYear = new Map<number, TimelineMilestone[]>();
 
@@ -218,51 +217,6 @@
       aria-hidden="true"
     ></rect>
 
-    <!-- school/college period -->
-    {#if currentYear >= womenMedicalEducationPeriodStartYear && currentYear <= womenMedicalEducationPeriodEndYear}
-      <rect
-        class="women-medical-education-period"
-        x={yearToX(womenMedicalEducationPeriodStartYear)}
-        y={timelineY}
-        width={yearToX(womenMedicalEducationPeriodEndYear) -
-          yearToX(womenMedicalEducationPeriodStartYear)}
-        height={womenMedicalEducationPeriodHeight}
-        aria-label="Women's medical education period, 1886 to 1911"
-      ></rect>
-      <text
-        class="women-medical-education-period-label"
-        x={yearToX(womenMedicalEducationPeriodStartYear) - 14}
-        y={timelineY + tickLength + 16}
-        text-anchor="end">{womenMedicalEducationPeriodStartYear}</text
-      >
-      <path
-        class="women-medical-education-period-arrow"
-        d="M -9 -4 L -2 0 L -9 4 Z"
-        transform={`translate(${yearToX(womenMedicalEducationPeriodStartYear)}, ${timelineY + tickLength + 12})`}
-        aria-hidden="true"
-      />
-      <text
-        class="women-medical-education-period-label"
-        x={yearToX(womenMedicalEducationPeriodEndYear) + 14}
-        y={timelineY + tickLength + 16}
-        text-anchor="start">{womenMedicalEducationPeriodEndYear}</text
-      >
-      <path
-        class="women-medical-education-period-arrow"
-        d="M 9 -4 L 2 0 L 9 4 Z"
-        transform={`translate(${yearToX(womenMedicalEducationPeriodEndYear)}, ${timelineY + tickLength + 12})`}
-        aria-hidden="true"
-      />
-      <text
-        class="women-medical-education-period-label"
-        x={(yearToX(womenMedicalEducationPeriodStartYear) +
-          yearToX(womenMedicalEducationPeriodEndYear)) /
-          2}
-        y={timelineY + tickLength + 16}
-        text-anchor="middle">Non-University Medical Education</text
-      >
-    {/if}
-
     <!-- <g class="timeline-underlay" aria-hidden="true">
       <line
         class="domain"
@@ -351,7 +305,7 @@
       {timelineY}
       {yearToX}
       {womenMedicsData}
-      showTimelineMarker={isDoctorsChartMarkerActive}
+      showStudentCount={showDoctorsCount}
     />
 
     <UniAreaChart
@@ -366,7 +320,7 @@
       {womenMedicsData}
       {menMedicsData}
       menComparisonActive={menComparisonRequested}
-      showWomenMedicsMarker={isWomenMedicsChartMarkerActive}
+      {showWomenMedicsCount}
       markerLabelOnLeft={pausedMilestoneId === "pause-1920" ||
         (pausedMilestoneId === "pause-1966" && !menComparisonRequested)}
     />
@@ -458,10 +412,10 @@
     {/if}
 
     <!-- Render last so the travelling timeline marker remains above every chart and milestone layer. -->
-    {#if isCurrentYearInTimelineDomain && !isDoctorsChartMarkerActive}
+    {#if isCurrentYearInTimelineDomain}
       <circle
         cx={currentYearX}
-        cy={isWomenMedicsChartMarkerActive ? womenMedicsMarkerY : timelineY}
+        cy={timelineY}
         r="7"
         fill="#fff"
         stroke="black"
@@ -489,16 +443,7 @@
   }
 
   .timeline-background {
-    fill: #151c24d7;
-  }
-
-  .women-medical-education-period {
-    fill: rgb(111, 99, 99);
-  }
-
-  .women-medical-education-period-edge {
-    stroke: rgba(180, 180, 180, 0.95);
-    stroke-width: 1px;
+    fill: #000000d7;
   }
 
   .tick line {
@@ -513,16 +458,6 @@
     fill: #fff;
     font-size: 16px;
     font-weight: 500;
-  }
-
-  .women-medical-education-period-label {
-    fill: rgba(255, 255, 255, 0.9);
-    font-size: 12px;
-    font-weight: 500;
-  }
-
-  .women-medical-education-period-arrow {
-    fill: rgba(180, 180, 180, 0.9);
   }
 
   .milestone-comparison line {

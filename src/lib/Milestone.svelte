@@ -40,9 +40,10 @@
   $: startY = timelineY;
   $: middleY = height - activeMilestoneStemTipBottomOffset;
   $: fullLength = Math.max(0, startY - middleY);
+  // Inactive stems stay fixed while cards hide, resize, or change on navigation.
   $: inactivePathLength = expandedInactive
     ? expandedPathLength
-    : Math.min(fullLength, collapsedPathLength);
+    : collapsedPathLength;
   $: targetPathLength = active
     ? (activePathLength ?? fullLength)
     : inactivePathLength;

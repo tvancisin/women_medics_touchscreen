@@ -6,7 +6,7 @@
   export let timelineY: number;
   export let yearToX: (year: number) => number;
   export let womenMedicsData: WomenMedicsDatum[] = [];
-  export let showTimelineMarker = false;
+  export let showStudentCount = false;
 
   type WomenMedicsDatum = {
     year: number;
@@ -106,7 +106,7 @@
   $: markerX = yearToX(currentYear);
   $: markerY = currentValue === null ? timelineY : doctorCountYScale(currentValue);
   $: markerLabel = currentValue === null ? "" : `${Math.round(currentValue)}`;
-  $: hasCurrentValueMarker =
+  $: hasCurrentValue =
     currentValue !== null &&
     currentYear <= (doctorYearCounts.at(-1)?.year ?? currentYear);
 </script>
@@ -117,8 +117,7 @@
     {#if doctorLinePath}
       <path class="doctor-area-line" d={doctorLinePath} />
     {/if}
-    {#if showTimelineMarker && hasCurrentValueMarker}
-      <circle class="doctor-line-head" cx={markerX} cy={markerY} r="7" />
+    {#if showStudentCount && hasCurrentValue}
       <text class="doctor-line-head-label" x={markerX + 10} y={markerY + 3}>
         {markerLabel + " students"}
       </text>
@@ -136,12 +135,6 @@
     fill: none;
     stroke: rgba(254, 254, 254, 0.95);
     stroke-width: 1;
-  }
-
-  .doctor-line-head {
-    fill: #fff;
-    stroke: black;
-    stroke-width: 2;
   }
 
   .doctor-line-head-label {
