@@ -1,3 +1,121 @@
+export type Milestone = {
+  id: string;
+  year: number;
+  contentYear: number;
+  label: string;
+  renderOnTimeline?: boolean;
+};
+
+export const milestones: Milestone[] = [
+  {
+    id: "university-founded",
+    year: 1583,
+    contentYear: 1583,
+    label: "University Foundation",
+  },
+  // Pause for the map overlay without drawing a timeline milestone stem.
+  {
+    id: "map-1682",
+    year: 1682,
+    contentYear: 1682,
+    label: "",
+    renderOnTimeline: false,
+  },
+  {
+    id: "school-of-medicine",
+    year: 1726,
+    contentYear: 1726,
+    label: "School of Medicine",
+  },
+  {
+    id: "james-barry",
+    year: 1809,
+    contentYear: 1809,
+    label: "Margaret Bulkley/James Barry",
+  },
+  {
+    id: "elizabeth-garrett",
+    year: 1862,
+    contentYear: 1862,
+    label: "Elizabeth Garrett",
+  },
+  {
+    id: "first-classes",
+    year: 1867,
+    contentYear: 1867,
+    label: "First Classes for Women",
+  },
+  {
+    id: "edinburgh-forty",
+    year: 1869,
+    contentYear: 1869,
+    label: "Edinburgh Seven/Forty",
+  },
+  {
+    id: "surgeons-hall-riot",
+    year: 1870,
+    contentYear: 1870,
+    label: "The Riot",
+  },
+  {
+    id: "physiology-students",
+    year: 1875,
+    contentYear: 1875,
+    label: "Physiology Students",
+  },
+  {
+    id: "school-for-women",
+    year: 1886,
+    contentYear: 1886,
+    label: "School of Medicine for Women",
+  },
+  {
+    id: "college-for-women",
+    year: 1889,
+    contentYear: 1889,
+    label: "College of Medicine for Women",
+  },
+  {
+    id: "school-and-college-students",
+    year: 1911,
+    contentYear: 1911,
+    label: "School and College Students",
+  },
+  {
+    id: "career-locations",
+    year: 1911,
+    contentYear: 1915,
+    label: "Career Locations",
+  },
+  {
+    id: "equal-medical-education",
+    year: 1916,
+    contentYear: 1916,
+    label: "Equal Medical Education",
+  },
+  {
+    id: "pause-1920",
+    year: 1920,
+    contentYear: 1920,
+    label: "",
+    renderOnTimeline: false,
+  },
+  {
+    id: "international-female-medics",
+    year: 1926,
+    contentYear: 1926,
+    label: "",
+    renderOnTimeline: false,
+  },
+  {
+    id: "pause-1966",
+    year: 1966,
+    contentYear: 1966,
+    label: "",
+    renderOnTimeline: false,
+  },
+];
+
 export const historicalEvents = [
   {
     startYear: 1628,

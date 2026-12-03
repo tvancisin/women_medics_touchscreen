@@ -2,7 +2,7 @@
   import { onMount, tick } from "svelte";
   import { cubicOut } from "svelte/easing";
   import { getCSV, getJson } from "./lib/utils/loaders";
-  import { creditsByYear } from "./lib/utils/const";
+  import { creditsByYear, milestones } from "./lib/utils/const";
   import AppIntro from "./lib/AppIntro.svelte";
   import AppLoadingScreen from "./lib/AppLoadingScreen.svelte";
   import BackgroundMap from "./lib/BackgroundMap.svelte";
@@ -11,45 +11,28 @@
   const baseUrl = import.meta.env.BASE_URL;
   const publicUrl = (path: string) => `${baseUrl}${path}`;
 
-  const chartNote1920 = {
-    text: "We know the numbers of women medical students because of Dr John Martin and his research into the student numbers at the University between 1836 and 2019.",
-  };
+  const startYear = 1582,
+        universityEstablishedYear = 1582,
+        endYear = 2026;
 
-  const startYear = 1582;
-  const universityEstablishedYear = 1582;
-  const endYear = 2026;
-
-  const timelineZoomTriggerYear = 1862;
-  const timelineResetTriggerYear = 1914;
-  const timelineZoomDomainStart = 1850;
-  const timelineZoomDomainEnd = 1915;
-  const timelineZoomDurationMs = 1600;
-  const timelineStretchTriggerYear = 1886;
-  const timelineStretchStartYear = 1886;
-  const timelineStretchEndYear = 1911;
-  const timelineStretchResetYear = 1912;
-  const timelineStretchTargetStartYear = 1850;
-  const timelineStretchTargetEndYear = 1950;
-  // Set to false to keep the timeline at its full 1550–2026 range.
-  const enableTimelineSpreading = false;
-  const timelineAdvanceYearsPerSecond = 50;
-  const minimumTimelineAdvanceDurationMs = 600;
-  const maximumTimelineAdvanceDurationMs = 3_000;
-  const margin = { top: 20, right: 40, bottom: 90, left: 40 };
+  const timelineAdvanceYearsPerSecond = 50,
+        minimumTimelineAdvanceDurationMs = 600,
+        maximumTimelineAdvanceDurationMs = 3_000,
+        margin = { top: 20, right: 40, bottom: 90, left: 40 };
 
   // keeping the detail div inside screen
-  const milestoneCardWidth = 400;
-  const universityFoundedImageAspectRatio = 7272 / 5461;
-  const milestoneCardMaxHeightRatio = 0.7;
-  const milestoneCardStemGap = 5;
+  const milestoneCardWidth = 400,
+        universityFoundedImageAspectRatio = 7272 / 5461,
+        milestoneCardMaxHeightRatio = 0.7,
+        milestoneCardStemGap = 5;
   // Heading (22px), its vertical margins (13px), and the card's 5px top/bottom padding.
   const universityFoundedCardChromeHeight = 45;
   // The 1583 map credit occupies one line plus its vertical margins.
   const universityFoundedMapCreditHeight = 28;
 
   // Anchor cards differently depending on whether the milestone is left or right of center.
-  const card_left = [1726, 1809];
-  const card_middle = [1911, 1916];
+  const card_left = [1726, 1809],
+        card_middle = [1911, 1916];
   const clampedLeft = (x: number, year: number, timelineYear = year) => {
     // return x < width / 2 ? x + 10 : x - milestoneCardWidth - 10;
     if (card_middle.includes(timelineYear)) {
@@ -66,194 +49,70 @@
     }
   };
 
-  type Milestone = {
-    id: string;
-    year: number;
-    contentYear: number;
-    label: string;
-    renderOnTimeline?: boolean;
-  };
-  const milestones: Milestone[] = [
-    {
-      id: "university-founded",
-      year: 1583,
-      contentYear: 1583,
-      label: "University Foundation 1582",
-    },
-    // Pause for the map overlay without drawing a timeline milestone stem.
-    {
-      id: "map-1682",
-      year: 1682,
-      contentYear: 1682,
-      label: "",
-      renderOnTimeline: false,
-    },
-    {
-      id: "school-of-medicine",
-      year: 1726,
-      contentYear: 1726,
-      label: "School of Medicine 1726",
-    },
-    {
-      id: "james-barry",
-      year: 1809,
-      contentYear: 1809,
-      label: "Margaret Bulkley/James Barry 1809",
-    },
-    {
-      id: "elizabeth-garrett",
-      year: 1862,
-      contentYear: 1862,
-      label: "Elizabeth Garrett 1862",
-    },
-    {
-      id: "first-classes",
-      year: 1867,
-      contentYear: 1867,
-      label: "First Classes for Women 1867",
-    },
-    {
-      id: "edinburgh-forty",
-      year: 1869,
-      contentYear: 1869,
-      label: "Edinburgh Seven/Forty 1869",
-    },
-    {
-      id: "surgeons-hall-riot",
-      year: 1870,
-      contentYear: 1870,
-      label: "The Riot 1870",
-    },
-    {
-      id: "physiology-students",
-      year: 1875,
-      contentYear: 1875,
-      label: "Physiology Students 1875",
-    },
-    {
-      id: "school-for-women",
-      year: 1886,
-      contentYear: 1886,
-      label: "School of Medicine for Women 1886",
-    },
-    {
-      id: "college-for-women",
-      year: 1889,
-      contentYear: 1889,
-      label: "College of Medicine for Women 1889",
-    },
-    {
-      id: "school-and-college-students",
-      year: 1911,
-      contentYear: 1911,
-      label: "School and College Students 1911",
-    },
-    {
-      id: "career-locations",
-      year: 1911,
-      contentYear: 1915,
-      label: "Career Locations in 1915",
-    },
-    {
-      id: "equal-medical-education",
-      year: 1916,
-      contentYear: 1916,
-      label: "Equal Medical Education 1916",
-    },
-    {
-      id: "pause-1920",
-      year: 1920,
-      contentYear: 1920,
-      label: "",
-      renderOnTimeline: false,
-    },
-    {
-      id: "international-female-medics",
-      year: 1926,
-      contentYear: 1926,
-      label: "",
-      renderOnTimeline: false,
-    },
-    {
-      id: "pause-1966",
-      year: 1966,
-      contentYear: 1966,
-      label: "",
-      renderOnTimeline: false,
-    },
-  ];
-
   const splitMilestoneYears = new Set([
     1809, 1862, 1867, 1870, 1875, 1886, 1889, 1911,
-  ]);
-  const universityFoundedMapCredit =
-    creditsByYear.find((credits) => credits.year === 1583)?.map ?? "";
-  const schoolOfMedicineMapCredit =
-    creditsByYear.find((credits) => credits.year === 1726)?.map ?? "";
-  const firstClassesMapCredit =
-    creditsByYear.find((credits) => credits.year === 1867)?.map ?? "";
-  const surgeonsHallRiotMapCredit =
-    creditsByYear.find((credits) => credits.year === 1870)?.map ?? "";
-  const physiologyStudentsMapCredit =
-    creditsByYear.find((credits) => credits.year === 1875)?.map ?? "";
-  const schoolForWomenMapCredit =
-    creditsByYear.find((credits) => credits.year === 1886)?.map ?? "";
-  const collegeForWomenMapCredit =
-    creditsByYear.find((credits) => credits.year === 1889)?.map ?? "";
+  ]),
+        universityFoundedMapCredit =
+          creditsByYear.find((credits) => credits.year === 1583)?.map ?? "",
+        schoolOfMedicineMapCredit =
+          creditsByYear.find((credits) => credits.year === 1726)?.map ?? "",
+        firstClassesMapCredit =
+          creditsByYear.find((credits) => credits.year === 1867)?.map ?? "",
+        surgeonsHallRiotMapCredit =
+          creditsByYear.find((credits) => credits.year === 1870)?.map ?? "",
+        physiologyStudentsMapCredit =
+          creditsByYear.find((credits) => credits.year === 1875)?.map ?? "",
+        schoolForWomenMapCredit =
+          creditsByYear.find((credits) => credits.year === 1886)?.map ?? "",
+        collegeForWomenMapCredit =
+          creditsByYear.find((credits) => credits.year === 1889)?.map ?? "";
   // const womenDoctorsWarMilestoneYear = 1919;
 
-  let height = 0;
-  let width = 0;
-  let womenMedicsMarkerY = 0;
-  let milestoneCardHeights: Record<string, number> = {};
-  let garrettJourneyData: unknown = null;
-  let barryJourneyData: unknown = null;
-  let riotData: unknown = null;
-  let firstClassesPathsData: unknown = null;
-  let physiologyPathsData: unknown = null;
-  let colonies: unknown = null;
-  let suez: unknown = null;
-  let edinburghRoutes: unknown = null;
-  let womenDoctorsWarData: unknown = null;
-  let womenDoctorsData: unknown = null;
-  let womenCareers1915Data: unknown = null;
-  let internationalMedics1926Data: Array<Record<string, string>> = [];
-  let currentYear = startYear;
-  let timelineAdvanceFrameId: number | null = null;
-  let isAdvancingTimeline = false;
-  let timelineZoomFrameId: number | null = null;
-  let timelineStretchFrameId: number | null = null;
-  let hasZoomedTimeline = false;
-  let isTimelineStretched = false;
-  let timelineStretchProgress = 0;
-  let timelineDomainStart = startYear;
-  let timelineDomainEnd = endYear;
-  let activeMilestoneIndex = -1;
-  let pausedAtYear: number | null = null;
-  let pausedMilestoneId: string | null = null;
-  let menComparisonRequested = false;
-  let csvDataReady = false;
-  let jsonDataReady = false;
-  let fontsReady = false;
-  let mapReady = false;
-  let mapWarmupProgress = 0;
-  let loadError = "";
-  let mapInstanceKey = 0;
-  let hasDismissedLoading = false;
-  let introVisible = false;
-  let hasEnteredExperience = false;
-  let reloadData: (() => void) | null = null;
-  let backgroundMap: BackgroundMap;
-  let mainTimeline: MainTimeline;
-  let mapYear = startYear;
-  let mapMilestoneId: string | null = null;
-  let isStepReady = false;
-  let stepError = "";
-  let stepCheckFrameId: number | null = null;
-  let stepCheckVersion = 0;
-  let backButton: HTMLButtonElement;
-  let nextButton: HTMLButtonElement;
-  let navigationDirection = 1;
+  let height = 0,
+      width = 0,
+      womenMedicsMarkerY = 0,
+      milestoneCardHeights: Record<string, number> = {},
+      garrettJourneyData: unknown = null,
+      barryJourneyData: unknown = null,
+      riotData: unknown = null,
+      firstClassesPathsData: unknown = null,
+      physiologyPathsData: unknown = null,
+      colonies: unknown = null,
+      suez: unknown = null,
+      edinburghRoutes: unknown = null,
+      womenDoctorsWarData: unknown = null,
+      womenDoctorsData: unknown = null,
+      womenCareers1915Data: unknown = null,
+      internationalMedics1926Data: Array<Record<string, string>> = [],
+      currentYear = startYear,
+      timelineAdvanceFrameId: number | null = null,
+      isAdvancingTimeline = false,
+      activeMilestoneIndex = -1,
+      pausedAtYear: number | null = null,
+      pausedMilestoneId: string | null = null,
+      menComparisonRequested = false,
+      csvDataReady = false,
+      jsonDataReady = false,
+      fontsReady = false,
+      mapReady = false,
+      mapWarmupProgress = 0,
+      loadError = "",
+      mapInstanceKey = 0,
+      hasDismissedLoading = false,
+      introVisible = false,
+      hasEnteredExperience = false,
+      reloadData: (() => void) | null = null,
+      backgroundMap: BackgroundMap,
+      mainTimeline: MainTimeline,
+      mapYear = startYear,
+      mapMilestoneId: string | null = null,
+      isStepReady = false,
+      stepError = "",
+      stepCheckFrameId: number | null = null,
+      stepCheckVersion = 0,
+      backButton: HTMLButtonElement,
+      nextButton: HTMLButtonElement,
+      navigationDirection = 1;
 
   $: readinessComplete = [csvDataReady, jsonDataReady, fontsReady, mapReady];
   $: readinessCount = readinessComplete.filter(Boolean).length;
@@ -267,8 +126,8 @@
   $: isReadyToEnter = readinessCount === readinessComplete.length && !loadError;
   $: loadingStatus = isReadyToEnter ? "Ready" : "Loading";
 
-  let womenMedicsData: Array<{ year: number; number: number }> = [];
-  let menMedicsData: Array<{ year: number; number: number }> = [];
+  let womenMedicsData: Array<{ year: number; number: number }> = [],
+      menMedicsData: Array<{ year: number; number: number }> = [];
   $: activeCredits = creditsByYear.find(
     (credits) => credits.year === pausedAtYear,
   );
@@ -283,10 +142,10 @@
     "Helen Evans",
     "Mary Anderson",
     "Emily Bovell",
-  ];
-  const edinburghSevenOrder = new Map(
-    edinburghSevenNames.map((name, index) => [name, index]),
-  );
+  ],
+        edinburghSevenOrder = new Map(
+          edinburghSevenNames.map((name, index) => [name, index]),
+        );
 
   type FirstClassesGeoDatum = {
     source_data?: {
@@ -322,8 +181,8 @@
 
     const normalizedPath = fileName.startsWith("/")
       ? fileName.slice(1)
-      : `img/edin_forty/${fileName}`;
-    const src = publicUrl(normalizedPath);
+      : `img/edin_forty/${fileName}`,
+          src = publicUrl(normalizedPath);
     return `url("${src}")`;
   };
 
@@ -350,9 +209,9 @@
     const [startText, endText] = String(value ?? "")
       .trim()
       .split(/[-–—]/)
-      .map((year) => year.trim());
-    const startYear = Number(startText);
-    const endYear = Number(endText ?? startText);
+      .map((year) => year.trim()),
+          startYear = Number(startText),
+          endYear = Number(endText ?? startText);
 
     if (!Number.isFinite(startYear) || !Number.isFinite(endYear)) {
       return Number.NaN;
@@ -362,9 +221,9 @@
       return endYear;
     }
 
-    const abbreviatedDigits = 10 ** endText.length;
-    const endAcademicYear =
-      Math.floor(startYear / abbreviatedDigits) * abbreviatedDigits + endYear;
+    const abbreviatedDigits = 10 ** endText.length,
+          endAcademicYear =
+            Math.floor(startYear / abbreviatedDigits) * abbreviatedDigits + endYear;
 
     return endAcademicYear < startYear
       ? endAcademicYear + abbreviatedDigits
@@ -414,8 +273,8 @@
     const countries = Array.from(countsByCountry.entries()).sort(
       ([countryA, countA], [countryB, countB]) =>
         countB - countA || countryA.localeCompare(countryB),
-    );
-    const maxCount = Math.max(...countries.map(([, count]) => count), 1);
+    ),
+          maxCount = Math.max(...countries.map(([, count]) => count), 1);
 
     return countries.map(([country, count]) => ({
       country,
@@ -434,9 +293,6 @@
   $: maxSpan = Math.max(0, width - margin.left - margin.right);
   $: timelineY = Math.max(margin.top, height - margin.bottom);
 
-  $: axisStart = margin.left;
-  $: axisRight = axisStart + maxSpan;
-  $: timelineDomainSpan = Math.max(1, timelineDomainEnd - timelineDomainStart);
   $: milestoneCardMaxHeight = height * milestoneCardMaxHeightRatio;
   $: milestoneCardTopOffset = (height - milestoneCardMaxHeight) / 2;
   $: activeMilestoneCardHeight = pausedMilestoneId
@@ -463,129 +319,11 @@
     Math.max(0, width - margin.left),
   );
 
-  const timelineZoomEase = (t: number) =>
-    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-
-  const startTimelineDomainTransition = (
-    targetStartYear: number,
-    targetEndYear: number,
-    onComplete?: () => void,
-  ) => {
-    if (timelineZoomFrameId !== null) {
-      cancelAnimationFrame(timelineZoomFrameId);
-    }
-
-    const fromStart = timelineDomainStart;
-    const fromEnd = timelineDomainEnd;
-    const startedAt = performance.now();
-
-    const step = (now: number) => {
-      const progress = Math.min(1, (now - startedAt) / timelineZoomDurationMs);
-      const eased = timelineZoomEase(progress);
-
-      timelineDomainStart = fromStart + (targetStartYear - fromStart) * eased;
-      timelineDomainEnd = fromEnd + (targetEndYear - fromEnd) * eased;
-
-      if (progress < 1) {
-        timelineZoomFrameId = requestAnimationFrame(step);
-      } else {
-        timelineDomainStart = targetStartYear;
-        timelineDomainEnd = targetEndYear;
-        timelineZoomFrameId = null;
-        onComplete?.();
-      }
-    };
-
-    timelineZoomFrameId = requestAnimationFrame(step);
-  };
-
-  const startTimelineStretch = (targetProgress: number) => {
-    if (timelineStretchFrameId !== null) {
-      cancelAnimationFrame(timelineStretchFrameId);
-    }
-
-    const fromProgress = timelineStretchProgress;
-    const startedAt = performance.now();
-
-    const step = (now: number) => {
-      const progress = Math.min(1, (now - startedAt) / timelineZoomDurationMs);
-      const eased = timelineZoomEase(progress);
-      timelineStretchProgress =
-        fromProgress + (targetProgress - fromProgress) * eased;
-
-      if (progress < 1) {
-        timelineStretchFrameId = requestAnimationFrame(step);
-      } else {
-        timelineStretchProgress = targetProgress;
-        timelineStretchFrameId = null;
-      }
-    };
-
-    timelineStretchFrameId = requestAnimationFrame(step);
-  };
-
-  // calculating x position for a given year
+  // Map each year to the fixed timeline range.
   $: yearToX = (year: number) => {
-    const mainTimelineX = (timelineYear: number) => {
-      const yearProgress = (timelineYear - startYear) / (endYear - startYear);
-      return axisStart + yearProgress * maxSpan;
-    };
-    const originalX = mainTimelineX(year);
-    const stretchedStartX = mainTimelineX(timelineStretchTargetStartYear);
-    const stretchedEndX = mainTimelineX(timelineStretchTargetEndYear);
-
-    let stretchedX: number;
-    if (year <= timelineStretchStartYear) {
-      const progress =
-        (year - startYear) / (timelineStretchStartYear - startYear);
-      stretchedX = axisStart + progress * (stretchedStartX - axisStart);
-    } else if (year <= timelineStretchEndYear) {
-      const progress =
-        (year - timelineStretchStartYear) /
-        (timelineStretchEndYear - timelineStretchStartYear);
-      stretchedX =
-        stretchedStartX + progress * (stretchedEndX - stretchedStartX);
-    } else {
-      const progress =
-        (year - timelineStretchEndYear) / (endYear - timelineStretchEndYear);
-      stretchedX = stretchedEndX + progress * (axisRight - stretchedEndX);
-    }
-
-    return originalX + (stretchedX - originalX) * timelineStretchProgress;
+    const yearProgress = (year - startYear) / (endYear - startYear);
+    return margin.left + yearProgress * maxSpan;
   };
-
-  $: if (
-    enableTimelineSpreading &&
-    isTimelineStretched !==
-      (currentYear >= timelineStretchTriggerYear &&
-        currentYear < timelineStretchResetYear)
-  ) {
-    isTimelineStretched = !isTimelineStretched;
-    startTimelineStretch(isTimelineStretched ? 1 : 0);
-  }
-
-  $: if (
-    enableTimelineSpreading &&
-    currentYear >= timelineZoomTriggerYear &&
-    currentYear < timelineResetTriggerYear &&
-    !hasZoomedTimeline
-  ) {
-    hasZoomedTimeline = true;
-    startTimelineDomainTransition(
-      timelineZoomDomainStart,
-      timelineZoomDomainEnd,
-    );
-  }
-
-  $: if (
-    enableTimelineSpreading &&
-    (currentYear < timelineZoomTriggerYear ||
-      currentYear >= timelineResetTriggerYear) &&
-    hasZoomedTimeline
-  ) {
-    hasZoomedTimeline = false;
-    startTimelineDomainTransition(startYear, endYear);
-  }
 
   // Inspect the active card, including CSS portraits, rather than delaying
   // navigation by an estimated loading/animation duration.
@@ -622,8 +360,6 @@
       if (
         mapReady &&
         !isAdvancingTimeline &&
-        timelineZoomFrameId === null &&
-        timelineStretchFrameId === null &&
         backgroundMap?.isSettled() &&
         mainTimeline?.isSettled()
       ) {
@@ -677,8 +413,8 @@
       cancelAnimationFrame(timelineAdvanceFrameId);
     }
 
-    const fromYear = currentYear;
-    const targetYear = milestone?.year ?? endYear;
+    const fromYear = currentYear,
+          targetYear = milestone?.year ?? endYear;
     // The two 1911 cards share a stem: switch cards without collapsing it.
     if (fromYear === targetYear) {
       finishAtMilestone(index);
@@ -691,8 +427,8 @@
         (Math.abs(targetYear - fromYear) / timelineAdvanceYearsPerSecond) *
           1_000,
       ),
-    );
-    const startedAt = performance.now();
+    ),
+          startedAt = performance.now();
 
     pausedAtYear = null;
     pausedMilestoneId = null;
@@ -821,8 +557,8 @@
 
         womenMedicsData = rawWomenMedicsData
           .map((row: { year?: string; number?: string }) => {
-            const year = getAcademicYearEnd(row.year);
-            const total = Number(row.number);
+            const year = getAcademicYearEnd(row.year),
+                  total = Number(row.number);
             return { year, number: total };
           })
           .filter(
@@ -832,8 +568,8 @@
 
         menMedicsData = rawMenMedicsData
           .map((row: { year?: string; number?: string }) => {
-            const year = getAcademicYearEnd(row.year);
-            const total = Number(row.number);
+            const year = getAcademicYearEnd(row.year),
+                  total = Number(row.number);
             return { year, number: total };
           })
           .filter(
@@ -943,12 +679,6 @@
       if (timelineAdvanceFrameId !== null) {
         cancelAnimationFrame(timelineAdvanceFrameId);
       }
-      if (timelineZoomFrameId !== null) {
-        cancelAnimationFrame(timelineZoomFrameId);
-      }
-      if (timelineStretchFrameId !== null) {
-        cancelAnimationFrame(timelineStretchFrameId);
-      }
       reloadData = null;
     };
   });
@@ -1010,8 +740,10 @@
             class="retry-button"
             type="button"
             disabled={isAdvancingTimeline}
-            on:click={handleStepRetry}>Retry</button
+            on:click={handleStepRetry}
           >
+            Retry
+          </button>
         </div>
       {/if}
       <button
@@ -1056,11 +788,7 @@
     {startYear}
     {universityEstablishedYear}
     {endYear}
-    {timelineDomainStart}
-    {timelineDomainEnd}
     {timelineY}
-    {axisStart}
-    {axisRight}
     {milestones}
     {pausedMilestoneId}
     {menComparisonRequested}
@@ -1068,7 +796,6 @@
     {womenDoctorsData}
     {womenMedicsData}
     {menMedicsData}
-    {timelineStretchProgress}
     {yearToX}
   />
 
@@ -1087,7 +814,11 @@
       style:top={`${womenMedicsMarkerY}px`}
       style:max-width={`${Math.max(0, width - yearToX(1920) - 20)}px`}
     >
-      <p class="milestone-card-title">{chartNote1920.text}</p>
+      <p class="milestone-card-title">
+        We know the numbers of women medical students because of Dr John Martin
+        and his research into the student numbers at the University between 1836
+        and 2019.
+      </p>
       <div class="milestone-map-section">
         <p class="milestone-map-credit">
           Martin, John N. T. “Student Numbers at Edinburgh University,
@@ -1146,7 +877,7 @@
         : undefined}
     >
       <h1 class="milestone-card-heading">
-        {milestone.label.replace(/\s+(?:in\s+)?\d{4}$/, "")}
+        {milestone.label}
       </h1>
       {#if year === 1583}
         <div

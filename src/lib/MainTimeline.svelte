@@ -20,11 +20,7 @@
   export let startYear: number;
   export let universityEstablishedYear: number;
   export let endYear: number;
-  export let timelineDomainStart: number;
-  export let timelineDomainEnd: number;
   export let timelineY: number;
-  export let axisStart: number;
-  export let axisRight: number;
   export let milestones: TimelineMilestone[] = [];
   export let pausedMilestoneId: string | null = null;
   export let menComparisonRequested = false;
@@ -33,7 +29,6 @@
   export let womenMedicsData: WomenMedicsDatum[] = [];
   export let menMedicsData: WomenMedicsDatum[] = [];
   export let yearToX: (year: number) => number;
-  export let timelineStretchProgress = 0;
   export let womenMedicsMarkerY = 0;
 
   const tickLength = 5;
@@ -48,18 +43,6 @@
   const areaChartMilestoneLabelGap = 1;
   const womenMedicalEducationPeriodStartYear = 1886;
   const womenMedicalEducationPeriodEndYear = 1911;
-  // Every other year gives 12 evenly spaced interior ticks instead of 24.
-  const womenMedicalEducationPeriodTickYears = Array.from(
-    {
-      length: Math.floor(
-        (womenMedicalEducationPeriodEndYear -
-          womenMedicalEducationPeriodStartYear -
-          1) /
-          2,
-      ),
-    },
-    (_, index) => womenMedicalEducationPeriodStartYear + (index + 1) * 2,
-  );
   const mutedInactiveMilestoneYears = new Set([1886, 1889, 1911, 1915]);
   let expandedMilestonePathLength = 0;
   let inactiveMilestoneLabelXs = new Map<string, number>();
@@ -107,17 +90,13 @@
   );
   $: yearCounterUnit = yearsSinceUniversityEstablished === 1 ? "Year" : "Years";
   $: axisEnd = currentYearX;
-  $: fullTickValues =
-    width > 0 && height > 0 ? buildTimelineTickValues(endYear) : [];
-  $: fullMinorTickValues =
-    width > 0 && height > 0 ? buildMinorTimelineTickValues(endYear) : [];
   $: tickValues =
     width > 0 && height > 0 ? buildTimelineTickValues(currentYear) : [];
   $: minorTickValues =
     width > 0 && height > 0 ? buildMinorTimelineTickValues(currentYear) : [];
   $: displayYear = Math.floor(currentYear);
-  $: isCurrentYearInTimelineDomain =
-    currentYear >= timelineDomainStart && currentYear <= timelineDomainEnd;
+  $: isCurrentYearInTimeline =
+    currentYear >= startYear && currentYear <= endYear;
   // Chart counts follow the data while the travelling circle stays on the timeline.
   $: showDoctorsCount =
     currentYear >= womenMedicalEducationPeriodStartYear &&
@@ -231,37 +210,6 @@
       aria-hidden="true"
     ></rect>
 
-    <!-- <g class="timeline-underlay" aria-hidden="true">
-      <line
-        class="domain"
-        x1={axisStart}
-        y1={timelineY}
-        x2={axisRight}
-        y2={timelineY}
-      ></line>
-
-      {#each fullTickValues as year}
-        {#if !(timelineStretchProgress > 0 && year === 1900)}
-          <g
-            class="tick"
-            transform={`translate(${yearToX(year)}, ${timelineY})`}
-          >
-            <line x1="0" y1="0" x2="0" y2={tickLength}></line>
-            <text x="0" y={tickLength + 16} text-anchor="middle">{year}</text>
-          </g>
-        {/if}
-      {/each}
-
-      {#each fullMinorTickValues as year}
-        <g
-          class="minor-tick"
-          transform={`translate(${yearToX(year)}, ${timelineY})`}
-        >
-          <line x1="0" y1="0" x2="0" y2={tickLength}></line>
-        </g>
-      {/each}
-    </g> -->
-
     {#if currentYear >= 1583}
       <line
         class="domain"
@@ -273,14 +221,12 @@
     {/if}
 
     {#each tickValues as year}
-      {#if !(timelineStretchProgress > 0 && year === 1900)}
-        <g class="tick" transform={`translate(${yearToX(year)}, ${timelineY})`}>
-          <line x1="0" y1="0" x2="0" y2={tickLength}></line>
-          {#if year !== startYear}
-            <text x="0" y={tickLength + 20} text-anchor="middle">{year}</text>
-          {/if}
-        </g>
-      {/if}
+      <g class="tick" transform={`translate(${yearToX(year)}, ${timelineY})`}>
+        <line x1="0" y1="0" x2="0" y2={tickLength}></line>
+        {#if year !== startYear}
+          <text x="0" y={tickLength + 20} text-anchor="middle">{year}</text>
+        {/if}
+      </g>
     {/each}
 
     {#each minorTickValues as year}
@@ -292,24 +238,11 @@
       </g>
     {/each}
 
-    {#if timelineStretchProgress > 0}
-      <g class="timeline-stretch-ticks" opacity={timelineStretchProgress}>
-        {#each womenMedicalEducationPeriodTickYears as year}
-          <g
-            class="tick"
-            transform={`translate(${yearToX(year)}, ${timelineY})`}
-          >
-            <line x1="0" y1="0" x2="0" y2={tickLength}></line>
-          </g>
-        {/each}
-      </g>
-    {/if}
-
     <HistoricalEvents
       events={historicalEvents}
       {currentYear}
-      domainStartYear={timelineDomainStart}
-      domainEndYear={timelineDomainEnd}
+      domainStartYear={startYear}
+      domainEndYear={endYear}
       {height}
       {timelineY}
       {yearToX}
@@ -330,8 +263,8 @@
       bind:countLabel={womenMedicsCountLabel}
       {width}
       {currentYear}
-      domainStartYear={timelineDomainStart}
-      domainEndYear={timelineDomainEnd}
+      domainStartYear={startYear}
+      domainEndYear={endYear}
       {timelineY}
       {yearToX}
       {womenMedicsData}
@@ -427,7 +360,7 @@
     {/if}
 
     <!-- Render last so the travelling timeline marker remains above every chart and milestone layer. -->
-    {#if isCurrentYearInTimelineDomain}
+    {#if isCurrentYearInTimeline}
       <circle
         cx={currentYearX}
         cy={timelineY}
@@ -491,10 +424,6 @@
     line-height: 1.3;
     transform: translateY(-50%);
     pointer-events: none;
-  }
-
-  .timeline-underlay {
-    opacity: 0.4;
   }
 
   .timeline-background {
