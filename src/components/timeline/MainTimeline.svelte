@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { historicalEvents } from "./utils/const";
+  import { historicalEvents } from "../utils/const";
   import HistoricalEvents from "./HistoricalEvents.svelte";
-  import DoctorsAreaChart from "./DoctorsAreaChart.svelte";
-  import UniAreaChart from "./UniAreaChart.svelte";
+  import DoctorsAreaChart from "../charts/DoctorsAreaChart.svelte";
+  import UniAreaChart from "../charts/UniAreaChart.svelte";
   import Milestone from "./Milestone.svelte";
 
   type WomenMedicsDatum = { year: number; number: number };

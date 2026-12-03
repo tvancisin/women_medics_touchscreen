@@ -47,10 +47,6 @@
   {/if}
 {/each}
 
-<!-- TODO -->
-<!-- move to how how medicine looks like men vs women in medicine now -->
-<!-- also look at how to represent uncertainty -->
-
 <style>
   .historical-event {
     opacity: 0.15;

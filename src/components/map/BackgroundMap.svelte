@@ -11,8 +11,8 @@
     getWomenDoctorBirthplaceFeatures,
     getWomenDoctorCareerLocationFeatures,
     getWomenDoctorsWarLocationFeatures,
-  } from "./utils/featureBuilders";
-  import { createHistoricalRasterOverlay } from "./utils/rasterOverlay";
+  } from "../utils/featureBuilders";
+  import { createHistoricalRasterOverlay } from "../utils/rasterOverlay";
   import MapInstructions from "./MapInstructions.svelte";
 
   const baseUrl = import.meta.env.BASE_URL;

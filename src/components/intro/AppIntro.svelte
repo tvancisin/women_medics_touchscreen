@@ -67,6 +67,7 @@
     font-size: clamp(2rem, 8vw, 5rem);
     font-weight: 650;
     line-height: 0.9;
+    letter-spacing: -0.02em;
   }
 
   .explore-button {

@@ -1,12 +1,12 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
   import { cubicOut } from "svelte/easing";
-  import { getCSV, getJson } from "./lib/utils/loaders";
-  import { creditsByYear, milestones } from "./lib/utils/const";
-  import AppIntro from "./lib/AppIntro.svelte";
-  import AppLoadingScreen from "./lib/AppLoadingScreen.svelte";
-  import BackgroundMap from "./lib/BackgroundMap.svelte";
-  import MainTimeline from "./lib/MainTimeline.svelte";
+  import { getCSV, getJson } from "./components/utils/loaders";
+  import { creditsByYear, milestones } from "./components/utils/const";
+  import AppIntro from "./components/intro/AppIntro.svelte";
+  import AppLoadingScreen from "./components/intro/AppLoadingScreen.svelte";
+  import BackgroundMap from "./components/map/BackgroundMap.svelte";
+  import MainTimeline from "./components/timeline/MainTimeline.svelte";
 
   const baseUrl = import.meta.env.BASE_URL;
   const publicUrl = (path: string) => `${baseUrl}${path}`;
