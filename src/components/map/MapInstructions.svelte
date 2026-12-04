@@ -54,7 +54,7 @@
         <circle cx="12" cy="12" r="8" />
         <circle cx="12" cy="12" r="2" fill="currentColor" />
       </svg>
-      <span>Tap a circle for name and address</span>
+      <span>Tap a circle for details</span>
     </p>
   {/if}
 </aside>

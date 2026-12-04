@@ -14,7 +14,7 @@
   } from "../utils/featureBuilders";
   import { createHistoricalRasterOverlay } from "../utils/rasterOverlay";
   import MapInstructions from "./MapInstructions.svelte";
-  import { addFirstClassesTapInteraction } from "./firstClassesInteraction";
+  import { addPointTapInteraction, type PointTapOptions } from "./pointTapInteraction";
 
   const baseUrl = import.meta.env.BASE_URL;
   const publicUrl = (path: string) => `${baseUrl}${path}`;
@@ -73,7 +73,7 @@
   const womenDoctorsWarLabelMarkers = new Map<string, mapboxgl.Marker>();
   const firstClassesFeaturedLabelMarkers = new Map<string, mapboxgl.Marker>();
   const firstClassesFeaturedArrowMarkers = new Map<string, mapboxgl.Marker>();
-  let removeFirstClassesTapInteraction: (() => void) | null = null;
+  const pointTapInteractionCleanups = new Map<string, () => void>();
   const physiologyFeaturedLabelMarkers = new Map<string, mapboxgl.Marker>();
   const physiologyFeaturedArrowMarkers = new Map<string, mapboxgl.Marker>();
   const womenDoctors1911FeaturedLabelMarkers = new Map<
@@ -101,8 +101,6 @@
     mapboxgl.Marker
   >();
   const edinburghFortyFeaturedMarkers = new Map<string, mapboxgl.Marker>();
-  let physiologyStudentPopup: mapboxgl.Popup | null = null;
-  let hasPhysiologyStudentHoverHandlers = false;
 
   type LayerConfig = {
     sourceId: string;
@@ -116,6 +114,11 @@
   type CircleLayerConfig = LayerConfig & {
     features: GeoJSON.Feature<GeoJSON.Point>[];
     paint: Record<string, unknown>;
+  };
+
+  type InteractivePointLayerConfig = LayerConfig & {
+    features: GeoJSON.Feature<GeoJSON.Point>[];
+    popupOptions?: PointTapOptions;
   };
 
   type LabelPlacement = {
@@ -284,6 +287,18 @@
     "circle-stroke-width": 1.5,
     "circle-stroke-opacity": 1,
   };
+  const interactiveCircleMarkerPaint: Record<string, unknown> = {
+    ...circleMarkerPaint,
+    "circle-radius": [
+      "case", ["boolean", ["feature-state", "selected"], false], 8, 5,
+    ],
+    "circle-color": [
+      "case", ["boolean", ["feature-state", "selected"], false], "#efc56a", "white",
+    ],
+    "circle-stroke-width": [
+      "case", ["boolean", ["feature-state", "selected"], false], 2, 1,
+    ],
+  };
   const womenDoctorsWarCirclePaint: Record<string, unknown> = {
     "circle-radius": [
       "interpolate",
@@ -391,6 +406,9 @@
   }
 
   function removeCircleLayer({ sourceId, layerId }: LayerConfig) {
+    // Close details before deleting the source that holds their selection state.
+    pointTapInteractionCleanups.get(layerId)?.();
+    pointTapInteractionCleanups.delete(layerId);
     removeLayerAndSource(sourceId, layerId);
   }
 
@@ -786,36 +804,39 @@
     return true;
   }
 
-  function drawFirstClassesPointLayer(rawData: unknown) {
+  function drawInteractivePointLayer({
+    features,
+    sourceId,
+    layerId,
+    popupOptions,
+  }: InteractivePointLayerConfig) {
     // Stable feature IDs distinguish people who share a name or map location.
-    const features = getStudentPointFeatures(rawData).map((feature, index) => ({
-      ...feature,
-      id: index,
-    }));
     const didDraw = drawCircleLayer({
+      features: features.map((feature, index) => ({ ...feature, id: index })),
+      sourceId,
+      layerId,
+      paint: interactiveCircleMarkerPaint,
+    });
+
+    if (didDraw && !pointTapInteractionCleanups.has(layerId)) {
+      pointTapInteractionCleanups.set(
+        layerId,
+        addPointTapInteraction(map, sourceId, layerId, popupOptions),
+      );
+    }
+
+    return didDraw;
+  }
+
+  function drawFirstClassesPointLayer(rawData: unknown) {
+    const features = getStudentPointFeatures(rawData);
+    const didDraw = drawInteractivePointLayer({
       features,
       sourceId: firstClassesSourceId,
       layerId: firstClassesLayerId,
-      paint: {
-        ...circleMarkerPaint,
-        "circle-radius": [
-          "case", ["boolean", ["feature-state", "selected"], false], 8, 5,
-        ],
-        "circle-color": [
-          "case", ["boolean", ["feature-state", "selected"], false], "#efc56a", "white",
-        ],
-        "circle-stroke-width": [
-          "case", ["boolean", ["feature-state", "selected"], false], 2, 1,
-        ],
-      },
     });
 
     if (didDraw) {
-      removeFirstClassesTapInteraction ??= addFirstClassesTapInteraction(
-        map,
-        firstClassesSourceId,
-        firstClassesLayerId,
-      );
       syncFirstClassesFeaturedLabels(features);
     }
 
@@ -824,15 +845,13 @@
 
   function drawPhysiologyStudentPointLayer(rawData: unknown) {
     const features = getPhysiologyStudentPointFeatures(rawData);
-    const didDraw = drawCircleLayer({
+    const didDraw = drawInteractivePointLayer({
       features,
       sourceId: physiologyStudentsSourceId,
       layerId: physiologyStudentsLayerId,
-      paint: circleMarkerPaint,
     });
 
     if (didDraw) {
-      addPhysiologyStudentHoverHandlers();
       syncPhysiologyFeaturedLabels(features);
     }
 
@@ -967,11 +986,18 @@
 
   function drawEdinburghSevenLayer(rawData: unknown) {
     const features = getEdinburghSevenPointFeatures(rawData);
-    const didDraw = drawCircleLayer({
+    const didDraw = drawInteractivePointLayer({
       features,
       sourceId: edinburghSevenSourceId,
       layerId: edinburghSevenLayerId,
-      paint: circleMarkerPaint,
+      popupOptions: {
+        image: { property: "img", baseUrl: publicUrl("img/edin_forty/") },
+        fields: [{
+          label: "Birthplace",
+          properties: ["birthplace"],
+          fallback: "Not recorded",
+        }],
+      },
     });
 
     if (didDraw) {
@@ -1053,11 +1079,18 @@
 
   function drawInternationalMedics1926Layer(rawData: unknown) {
     const features = getInternationalMedics1926PointFeatures(rawData);
-    const didDraw = drawCircleLayer({
+    const didDraw = drawInteractivePointLayer({
       features,
       sourceId: internationalMedics1926SourceId,
       layerId: internationalMedics1926LayerId,
-      paint: circleMarkerPaint,
+      popupOptions: {
+        fields: [
+          { label: "Country of residence", properties: ["residence_country"] },
+          { label: "Nationality", properties: ["nationality_country"] },
+          { label: "Age", properties: ["age"] },
+          { label: "Degree", properties: ["degree"] },
+        ],
+      },
     });
 
     if (didDraw) {
@@ -1299,11 +1332,18 @@
     layerId,
   }: DataLayerConfig) {
     const features = getWomenDoctorBirthplaceFeatures(rawData);
-    const didDraw = drawCircleLayer({
+    const didDraw = drawInteractivePointLayer({
       features,
       sourceId,
       layerId,
-      paint: circleMarkerPaint,
+      popupOptions: {
+        title: "Doctor details",
+        fields: [{
+          label: "Birthplace",
+          properties: ["birthplace_original", "birthplace", "country"],
+          fallback: "Not recorded",
+        }],
+      },
     });
 
     if (didDraw) {
@@ -1394,11 +1434,18 @@
     layerId,
   }: DataLayerConfig) {
     const features = getWomenDoctorCareerLocationFeatures(rawData);
-    const didDraw = drawCircleLayer({
+    const didDraw = drawInteractivePointLayer({
       features,
       sourceId,
       layerId,
-      paint: circleMarkerPaint,
+      popupOptions: {
+        title: "Doctor details",
+        fields: [{
+          label: "Career location (1915)",
+          properties: ["career_location_original", "career_location", "country"],
+          fallback: "Not recorded",
+        }],
+      },
     });
 
     if (didDraw) {
@@ -1483,8 +1530,6 @@
   }
 
   function removeFirstClassesPointLayer() {
-    removeFirstClassesTapInteraction?.();
-    removeFirstClassesTapInteraction = null;
     syncFirstClassesFeaturedLabels([]);
 
     removeCircleLayer({
@@ -1493,57 +1538,8 @@
     });
   }
 
-  function showPhysiologyStudentPopup(event: mapboxgl.MapLayerMouseEvent) {
-    if (!map) return;
-
-    const feature = event.features?.[0];
-    if (!feature || feature.geometry.type !== "Point") return;
-
-    map.getCanvas().style.cursor = "pointer";
-    physiologyStudentPopup ??= new mapboxgl.Popup({
-      closeButton: false,
-      closeOnClick: false,
-      offset: 8,
-      className: "physiology-student-map-popup",
-    });
-    physiologyStudentPopup
-      .setLngLat(event.lngLat)
-      .setText(String(feature.properties?.name ?? "Unknown student"))
-      .addTo(map);
-  }
-
-  function hidePhysiologyStudentPopup() {
-    if (!map) return;
-
-    map.getCanvas().style.cursor = "";
-    physiologyStudentPopup?.remove();
-  }
-
-  function addPhysiologyStudentHoverHandlers() {
-    if (!map || hasPhysiologyStudentHoverHandlers) return;
-
-    map.on("mouseenter", physiologyStudentsLayerId, showPhysiologyStudentPopup);
-    map.on("mouseleave", physiologyStudentsLayerId, hidePhysiologyStudentPopup);
-    hasPhysiologyStudentHoverHandlers = true;
-  }
-
   function removePhysiologyStudentLayer() {
-    hidePhysiologyStudentPopup();
     syncPhysiologyFeaturedLabels([]);
-
-    if (map && hasPhysiologyStudentHoverHandlers) {
-      map.off(
-        "mouseenter",
-        physiologyStudentsLayerId,
-        showPhysiologyStudentPopup,
-      );
-      map.off(
-        "mouseleave",
-        physiologyStudentsLayerId,
-        hidePhysiologyStudentPopup,
-      );
-      hasPhysiologyStudentHoverHandlers = false;
-    }
 
     removeCircleLayer({
       sourceId: physiologyStudentsSourceId,
@@ -2512,6 +2508,7 @@
         marker.remove();
       }
       womenDoctorsWarLabelMarkers.clear();
+      removeWomenDoctorBirthplaceLayer();
       removeWomenDoctorCareerLocationLayer();
       removeFirstClassesPointLayer();
       removePhysiologyStudentLayer();
@@ -2527,7 +2524,14 @@
   style:opacity={currentYear < 1916 || showInternationalMedics1926 ? 1 : 0}
 >
   <div bind:this={mapContainer} class="map"></div>
-  <MapInstructions showStudentTapHint={currentYear === firstClassesYear} />
+  <MapInstructions
+    showStudentTapHint={currentYear === firstClassesYear ||
+      currentYear === edinburghSevenYear ||
+      currentYear === physiologyYear ||
+      showWomenDoctorBirthplaces ||
+      showWomenDoctorCareerLocations ||
+      showInternationalMedics1926}
+  />
 </div>
 
 <style>
@@ -2652,7 +2656,7 @@
     color: rgba(255, 255, 255, 0.8);
   }
 
-  :global(.first-classes-student-popup .mapboxgl-popup-content) {
+  :global(.map-point-popup .mapboxgl-popup-content) {
     width: min(340px, calc(100vw - 32px));
     padding: 16px;
     border-radius: 8px;
@@ -2664,13 +2668,13 @@
     overflow-wrap: anywhere;
   }
 
-  :global(.first-classes-student-popup h2) {
+  :global(.map-point-popup h2) {
     min-height: 32px;
     margin: 0 40px 12px 0;
     font-size: 16px;
   }
 
-  :global(.first-classes-student-popup ul) {
+  :global(.map-point-popup ul) {
     /* Scroll the people, keeping the heading and large Close button in view. */
     max-height: min(280px, 35vh);
     overflow-y: auto;
@@ -2681,19 +2685,29 @@
     list-style: none;
   }
 
-  :global(.first-classes-student-popup li + li) {
+  :global(.map-point-popup li + li) {
     margin-top: 12px;
     padding-top: 12px;
     border-top: 1px solid rgb(255 255 255 / 20%);
   }
 
-  :global(.first-classes-student-popup p) {
+  :global(.map-point-popup-portrait) {
+    display: block;
+    width: 100%;
+    /* Reserve the portrait height so image loading does not shift the popup. */
+    height: 160px;
+    margin: 8px 0;
+    object-fit: contain;
+    object-position: left center;
+  }
+
+  :global(.map-point-popup p) {
     margin: 4px 0 0;
     overflow-wrap: anywhere;
     color: #dce3eb;
   }
 
-  :global(.first-classes-student-popup .mapboxgl-popup-close-button) {
+  :global(.map-point-popup .mapboxgl-popup-close-button) {
     width: 48px;
     height: 48px;
     border-radius: 8px;
@@ -2702,45 +2716,29 @@
     touch-action: manipulation;
   }
 
-  :global(.first-classes-student-popup .mapboxgl-popup-close-button:focus-visible) {
+  :global(.map-point-popup .mapboxgl-popup-close-button:focus-visible) {
     outline: 3px solid #efc56a;
     outline-offset: -4px;
   }
 
-  :global(.first-classes-student-popup.mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip),
-  :global(.first-classes-student-popup.mapboxgl-popup-anchor-bottom-left .mapboxgl-popup-tip),
-  :global(.first-classes-student-popup.mapboxgl-popup-anchor-bottom-right .mapboxgl-popup-tip) {
+  :global(.map-point-popup.mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip),
+  :global(.map-point-popup.mapboxgl-popup-anchor-bottom-left .mapboxgl-popup-tip),
+  :global(.map-point-popup.mapboxgl-popup-anchor-bottom-right .mapboxgl-popup-tip) {
     border-top-color: #151c24;
   }
 
-  :global(.first-classes-student-popup.mapboxgl-popup-anchor-top .mapboxgl-popup-tip),
-  :global(.first-classes-student-popup.mapboxgl-popup-anchor-top-left .mapboxgl-popup-tip),
-  :global(.first-classes-student-popup.mapboxgl-popup-anchor-top-right .mapboxgl-popup-tip) {
+  :global(.map-point-popup.mapboxgl-popup-anchor-top .mapboxgl-popup-tip),
+  :global(.map-point-popup.mapboxgl-popup-anchor-top-left .mapboxgl-popup-tip),
+  :global(.map-point-popup.mapboxgl-popup-anchor-top-right .mapboxgl-popup-tip) {
     border-bottom-color: #151c24;
   }
 
-  :global(.first-classes-student-popup.mapboxgl-popup-anchor-left .mapboxgl-popup-tip) {
+  :global(.map-point-popup.mapboxgl-popup-anchor-left .mapboxgl-popup-tip) {
     border-right-color: #151c24;
   }
 
-  :global(.first-classes-student-popup.mapboxgl-popup-anchor-right .mapboxgl-popup-tip) {
+  :global(.map-point-popup.mapboxgl-popup-anchor-right .mapboxgl-popup-tip) {
     border-left-color: #151c24;
-  }
-
-  :global(.physiology-student-map-popup .mapboxgl-popup-content) {
-    padding: 4px 6px;
-    background: rgba(17, 17, 17, 0.92);
-    color: #fff;
-    border-radius: 3px;
-    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.4);
-    font-size: 10px;
-    font-weight: 500;
-    line-height: 1.25;
-  }
-
-  :global(.physiology-student-map-popup .mapboxgl-popup-tip) {
-    border-top-color: rgba(209, 71, 71, 0.92);
-    border-bottom-color: rgba(17, 17, 17, 0.92);
   }
 
   :global(.women-doctors-1911-connection-overlay) {

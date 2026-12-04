@@ -1,10 +1,25 @@
 import mapboxgl from "mapbox-gl";
 
+export type PointTapOptions = {
+  title?: string;
+  image?: { property: string; baseUrl: string };
+  fields?: Array<{
+    label?: string;
+    properties: string[];
+    fallback?: string;
+  }>;
+};
+
 // Mapbox's click event also handles taps, without opening details during a drag.
-export function addFirstClassesTapInteraction(
+export function addPointTapInteraction(
   map: mapboxgl.Map,
   sourceId: string,
   layerId: string,
+  {
+    title = "Student details",
+    image,
+    fields = [{ properties: ["address"], fallback: "Address not recorded" }],
+  }: PointTapOptions = {},
 ) {
   let popup: mapboxgl.Popup | null = null;
   let selectedFeatureIds: Array<string | number> = [];
@@ -55,7 +70,7 @@ export function addFirstClassesTapInteraction(
     const content = document.createElement("div");
     const heading = document.createElement("h2");
     heading.textContent = students.length === 1
-      ? "Student details"
+      ? title
       : `${students.length} people near this point`;
     content.append(heading);
 
@@ -63,12 +78,32 @@ export function addFirstClassesTapInteraction(
     for (const student of students) {
       const item = document.createElement("li");
       const name = document.createElement("strong");
-      const address = document.createElement("p");
-      // Text nodes keep the recorded names and addresses safe to display.
+      // Text nodes keep the recorded names and details safe to display.
       name.textContent = String(student.properties?.name ?? "Unknown student");
-      address.textContent = String(student.properties?.address ?? "").trim()
-        || "Address not recorded";
-      item.append(name, address);
+      item.append(name);
+      const imageFile = image
+        ? String(student.properties?.[image.property] ?? "").trim()
+        : "";
+      if (image && imageFile && !/^(null|na|n\/a|unknown)$/i.test(imageFile)) {
+        const portrait = document.createElement("img");
+        portrait.className = "map-point-popup-portrait";
+        portrait.src = `${image.baseUrl}${encodeURIComponent(imageFile)}`;
+        portrait.alt = `Portrait of ${name.textContent}`;
+        // Keep the person's details readable if a portrait cannot be loaded.
+        portrait.addEventListener("error", () => portrait.remove(), { once: true });
+        item.append(portrait);
+      }
+      for (const field of fields) {
+        const value = field.properties
+          .map((property) => String(student.properties?.[property] ?? "").trim())
+          .find((value) => value && !["na", "n/a", "null", "unknown"].includes(value.toLowerCase()))
+          || field.fallback;
+        if (!value) continue;
+
+        const detail = document.createElement("p");
+        detail.textContent = field.label ? `${field.label}: ${value}` : value;
+        item.append(detail);
+      }
       list.append(item);
     }
     content.append(list);
@@ -83,7 +118,7 @@ export function addFirstClassesTapInteraction(
       focusAfterOpen: false,
       offset: 14,
       maxWidth: "340px",
-      className: "first-classes-student-popup",
+      className: "map-point-popup",
     })
       .setLngLat(nearestStudent.geometry.coordinates as [number, number])
       .setDOMContent(content)
