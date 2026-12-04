@@ -1,3 +1,7 @@
+<script lang="ts">
+  export let showStudentTapHint = false;
+</script>
+
 <!-- A non-interactive overlay; touches pass through to the map underneath. -->
 <aside class="map-instructions" aria-label="Map interaction instructions">
   <p class="instruction-row">
@@ -37,6 +41,22 @@
     </svg>
     <span>Pinch to zoom</span>
   </p>
+  {#if showStudentTapHint}
+    <p class="instruction-row">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle cx="12" cy="12" r="8" />
+        <circle cx="12" cy="12" r="2" fill="currentColor" />
+      </svg>
+      <span>Tap a circle for name and address</span>
+    </p>
+  {/if}
 </aside>
 
 <style>

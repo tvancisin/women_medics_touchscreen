@@ -14,6 +14,7 @@
   } from "../utils/featureBuilders";
   import { createHistoricalRasterOverlay } from "../utils/rasterOverlay";
   import MapInstructions from "./MapInstructions.svelte";
+  import { addFirstClassesTapInteraction } from "./firstClassesInteraction";
 
   const baseUrl = import.meta.env.BASE_URL;
   const publicUrl = (path: string) => `${baseUrl}${path}`;
@@ -72,6 +73,7 @@
   const womenDoctorsWarLabelMarkers = new Map<string, mapboxgl.Marker>();
   const firstClassesFeaturedLabelMarkers = new Map<string, mapboxgl.Marker>();
   const firstClassesFeaturedArrowMarkers = new Map<string, mapboxgl.Marker>();
+  let removeFirstClassesTapInteraction: (() => void) | null = null;
   const physiologyFeaturedLabelMarkers = new Map<string, mapboxgl.Marker>();
   const physiologyFeaturedArrowMarkers = new Map<string, mapboxgl.Marker>();
   const womenDoctors1911FeaturedLabelMarkers = new Map<
@@ -784,28 +786,36 @@
     return true;
   }
 
-  function drawStudentPointLayer({
-    rawData,
-    sourceId,
-    layerId,
-  }: DataLayerConfig) {
-    return drawCircleLayer({
-      features: getStudentPointFeatures(rawData),
-      sourceId,
-      layerId,
-      paint: circleMarkerPaint,
-    });
-  }
-
   function drawFirstClassesPointLayer(rawData: unknown) {
-    const features = getStudentPointFeatures(rawData);
-    const didDraw = drawStudentPointLayer({
-      rawData,
+    // Stable feature IDs distinguish people who share a name or map location.
+    const features = getStudentPointFeatures(rawData).map((feature, index) => ({
+      ...feature,
+      id: index,
+    }));
+    const didDraw = drawCircleLayer({
+      features,
       sourceId: firstClassesSourceId,
       layerId: firstClassesLayerId,
+      paint: {
+        ...circleMarkerPaint,
+        "circle-radius": [
+          "case", ["boolean", ["feature-state", "selected"], false], 8, 5,
+        ],
+        "circle-color": [
+          "case", ["boolean", ["feature-state", "selected"], false], "#efc56a", "white",
+        ],
+        "circle-stroke-width": [
+          "case", ["boolean", ["feature-state", "selected"], false], 2, 1,
+        ],
+      },
     });
 
     if (didDraw) {
+      removeFirstClassesTapInteraction ??= addFirstClassesTapInteraction(
+        map,
+        firstClassesSourceId,
+        firstClassesLayerId,
+      );
       syncFirstClassesFeaturedLabels(features);
     }
 
@@ -1473,6 +1483,8 @@
   }
 
   function removeFirstClassesPointLayer() {
+    removeFirstClassesTapInteraction?.();
+    removeFirstClassesTapInteraction = null;
     syncFirstClassesFeaturedLabels([]);
 
     removeCircleLayer({
@@ -2515,7 +2527,7 @@
   style:opacity={currentYear < 1916 || showInternationalMedics1926 ? 1 : 0}
 >
   <div bind:this={mapContainer} class="map"></div>
-  <MapInstructions />
+  <MapInstructions showStudentTapHint={currentYear === firstClassesYear} />
 </div>
 
 <style>
@@ -2638,6 +2650,81 @@
 
   :global(.edinburgh-forty-featured-label span) {
     color: rgba(255, 255, 255, 0.8);
+  }
+
+  :global(.first-classes-student-popup .mapboxgl-popup-content) {
+    width: min(340px, calc(100vw - 32px));
+    padding: 16px;
+    border-radius: 8px;
+    background: #151c24;
+    color: #fff;
+    box-shadow: 0 4px 18px rgb(0 0 0 / 40%);
+    font-size: 16px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.first-classes-student-popup h2) {
+    min-height: 32px;
+    margin: 0 40px 12px 0;
+    font-size: 16px;
+  }
+
+  :global(.first-classes-student-popup ul) {
+    /* Scroll the people, keeping the heading and large Close button in view. */
+    max-height: min(280px, 35vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :global(.first-classes-student-popup li + li) {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgb(255 255 255 / 20%);
+  }
+
+  :global(.first-classes-student-popup p) {
+    margin: 4px 0 0;
+    overflow-wrap: anywhere;
+    color: #dce3eb;
+  }
+
+  :global(.first-classes-student-popup .mapboxgl-popup-close-button) {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 28px;
+    touch-action: manipulation;
+  }
+
+  :global(.first-classes-student-popup .mapboxgl-popup-close-button:focus-visible) {
+    outline: 3px solid #efc56a;
+    outline-offset: -4px;
+  }
+
+  :global(.first-classes-student-popup.mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip),
+  :global(.first-classes-student-popup.mapboxgl-popup-anchor-bottom-left .mapboxgl-popup-tip),
+  :global(.first-classes-student-popup.mapboxgl-popup-anchor-bottom-right .mapboxgl-popup-tip) {
+    border-top-color: #151c24;
+  }
+
+  :global(.first-classes-student-popup.mapboxgl-popup-anchor-top .mapboxgl-popup-tip),
+  :global(.first-classes-student-popup.mapboxgl-popup-anchor-top-left .mapboxgl-popup-tip),
+  :global(.first-classes-student-popup.mapboxgl-popup-anchor-top-right .mapboxgl-popup-tip) {
+    border-bottom-color: #151c24;
+  }
+
+  :global(.first-classes-student-popup.mapboxgl-popup-anchor-left .mapboxgl-popup-tip) {
+    border-right-color: #151c24;
+  }
+
+  :global(.first-classes-student-popup.mapboxgl-popup-anchor-right .mapboxgl-popup-tip) {
+    border-left-color: #151c24;
   }
 
   :global(.physiology-student-map-popup .mapboxgl-popup-content) {
