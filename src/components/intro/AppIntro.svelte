@@ -1,17 +1,8 @@
 <script lang="ts">
   export let onExplore: () => void = () => {};
-
-  const baseUrl = import.meta.env.BASE_URL;
-  const publicUrl = (path: string) => `${baseUrl}${path}`;
 </script>
 
 <section class="intro-screen" aria-labelledby="intro-title">
-  <img
-    class="efi-logo"
-    src={publicUrl("img/efi_logo_white.svg")}
-    alt="Edinburgh Futures Institute"
-  />
-
   <div class="intro-content">
     <p class="eyebrow">Edinburgh, 1582–2026</p>
     <h1 id="intro-title">Women’s medical education in Edinburgh</h1>
@@ -37,15 +28,6 @@
 
   .intro-content {
     pointer-events: auto;
-  }
-
-  .efi-logo {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: auto;
-    height: 60px;
-    object-fit: contain;
   }
 
   .intro-content {

@@ -726,11 +726,6 @@
       onWarmupProgress={handleMapWarmupProgress}
     />
   {/key}
-  <img
-    class="site-logo"
-    src={publicUrl("img/efi_logo_white.svg")}
-    alt="Edinburgh Futures Institute"
-  />
   {#if hasEnteredExperience}
     <nav class="step-navigation" aria-label="Milestone navigation">
       {#if stepError}
@@ -1162,6 +1157,15 @@
   {/each}
 </main>
 
+<!-- Share one logo so its size and position stay consistent across screens. -->
+{#if hasDismissedLoading}
+  <img
+    class="site-logo"
+    src={publicUrl("img/efi_logo_white.svg")}
+    alt="Edinburgh Futures Institute"
+  />
+{/if}
+
 {#if !hasDismissedLoading}
   <AppLoadingScreen
     progress={loadingProgress}
@@ -1183,15 +1187,15 @@
   }
 
   .site-logo {
-    position: absolute;
-    top: 5px;
-    left: 5px;
-    z-index: 3;
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 21;
+    width: auto;
     height: 60px;
     pointer-events: none;
   }
 
-  main:not(.experience-active) .site-logo,
   main:not(.experience-active) .page-title {
     opacity: 0;
   }
