@@ -12,36 +12,27 @@
   const publicUrl = (path: string) => `${baseUrl}${path}`;
 
   const startYear = 1582,
-        universityEstablishedYear = 1582,
-        endYear = 2026;
+    universityEstablishedYear = 1582,
+    endYear = 2026;
 
   const timelineAdvanceYearsPerSecond = 50,
-        minimumTimelineAdvanceDurationMs = 600,
-        maximumTimelineAdvanceDurationMs = 3_000,
-        margin = { top: 20, right: 40, bottom: 90, left: 40 };
+    minimumTimelineAdvanceDurationMs = 600,
+    maximumTimelineAdvanceDurationMs = 3_000,
+    margin = { top: 20, right: 40, bottom: 90, left: 40 };
 
   // keeping the detail div inside screen
   const milestoneCardWidth = 400,
-        universityFoundedImageAspectRatio = 7272 / 5461,
-        milestoneCardMaxHeightRatio = 0.7,
-        milestoneCardStemGap = 5;
+    universityFoundedImageAspectRatio = 7272 / 5461,
+    milestoneCardMaxHeightRatio = 0.7,
+    milestoneCardStemGap = 5;
   // Heading (22px), its vertical margins (13px), and the card's 5px top/bottom padding.
   const universityFoundedCardChromeHeight = 45;
   // The 1583 map credit occupies one line plus its vertical margins.
   const universityFoundedMapCreditHeight = 28;
 
-  // Anchor cards differently depending on whether the milestone is left or right of center.
-  const card_left = [1726, 1809],
-        card_middle = [1911, 1916];
-  const clampedLeft = (x: number, year: number, timelineYear = year) => {
-    // return x < width / 2 ? x + 10 : x - milestoneCardWidth - 10;
-    if (card_middle.includes(timelineYear)) {
-      const cardWidth =
-        year === 1911
-          ? Math.min(500, Math.max(0, width - 32))
-          : milestoneCardWidth;
-      return x - cardWidth / 2;
-    }
+  // Position cards by their content, since several cards share the 1911 stem.
+  const card_left = [1726, 1809];
+  const clampedLeft = (x: number, year: number) => {
     if (card_left.includes(year)) {
       return x - milestoneCardWidth;
     } else {
@@ -50,69 +41,71 @@
   };
 
   const splitMilestoneYears = new Set([
-    1809, 1862, 1867, 1870, 1875, 1886, 1889, 1911,
-  ]),
-        universityFoundedMapCredit =
-          creditsByYear.find((credits) => credits.year === 1583)?.map ?? "",
-        schoolOfMedicineMapCredit =
-          creditsByYear.find((credits) => credits.year === 1726)?.map ?? "",
-        firstClassesMapCredit =
-          creditsByYear.find((credits) => credits.year === 1867)?.map ?? "",
-        surgeonsHallRiotMapCredit =
-          creditsByYear.find((credits) => credits.year === 1870)?.map ?? "",
-        physiologyStudentsMapCredit =
-          creditsByYear.find((credits) => credits.year === 1875)?.map ?? "",
-        schoolForWomenMapCredit =
-          creditsByYear.find((credits) => credits.year === 1886)?.map ?? "",
-        collegeForWomenMapCredit =
-          creditsByYear.find((credits) => credits.year === 1889)?.map ?? "";
+      1809, 1862, 1867, 1870, 1875, 1886, 1889, 1911,
+    ]),
+    universityFoundedMapCredit =
+      creditsByYear.find((credits) => credits.year === 1583)?.map ?? "",
+    edinburgh1682MapCredit =
+      creditsByYear.find((credits) => credits.year === 1682)?.map ?? "",
+    schoolOfMedicineMapCredit =
+      creditsByYear.find((credits) => credits.year === 1726)?.map ?? "",
+    firstClassesMapCredit =
+      creditsByYear.find((credits) => credits.year === 1867)?.map ?? "",
+    surgeonsHallRiotMapCredit =
+      creditsByYear.find((credits) => credits.year === 1870)?.map ?? "",
+    physiologyStudentsMapCredit =
+      creditsByYear.find((credits) => credits.year === 1875)?.map ?? "",
+    schoolForWomenMapCredit =
+      creditsByYear.find((credits) => credits.year === 1886)?.map ?? "",
+    collegeForWomenMapCredit =
+      creditsByYear.find((credits) => credits.year === 1889)?.map ?? "";
   // const womenDoctorsWarMilestoneYear = 1919;
 
   let height = 0,
-      width = 0,
-      womenMedicsMarkerY = 0,
-      milestoneCardHeights: Record<string, number> = {},
-      garrettJourneyData: unknown = null,
-      barryJourneyData: unknown = null,
-      riotData: unknown = null,
-      firstClassesPathsData: unknown = null,
-      physiologyPathsData: unknown = null,
-      colonies: unknown = null,
-      suez: unknown = null,
-      edinburghRoutes: unknown = null,
-      womenDoctorsWarData: unknown = null,
-      womenDoctorsData: unknown = null,
-      womenCareers1915Data: unknown = null,
-      internationalMedics1926Data: Array<Record<string, string>> = [],
-      currentYear = startYear,
-      timelineAdvanceFrameId: number | null = null,
-      isAdvancingTimeline = false,
-      activeMilestoneIndex = -1,
-      pausedAtYear: number | null = null,
-      pausedMilestoneId: string | null = null,
-      menComparisonRequested = false,
-      csvDataReady = false,
-      jsonDataReady = false,
-      fontsReady = false,
-      mapReady = false,
-      mapWarmupProgress = 0,
-      loadError = "",
-      mapInstanceKey = 0,
-      hasDismissedLoading = false,
-      introVisible = false,
-      hasEnteredExperience = false,
-      reloadData: (() => void) | null = null,
-      backgroundMap: BackgroundMap,
-      mainTimeline: MainTimeline,
-      mapYear = startYear,
-      mapMilestoneId: string | null = null,
-      isStepReady = false,
-      stepError = "",
-      stepCheckFrameId: number | null = null,
-      stepCheckVersion = 0,
-      backButton: HTMLButtonElement,
-      nextButton: HTMLButtonElement,
-      navigationDirection = 1;
+    width = 0,
+    womenMedicsMarkerY = 0,
+    milestoneCardHeights: Record<string, number> = {},
+    garrettJourneyData: unknown = null,
+    barryJourneyData: unknown = null,
+    riotData: unknown = null,
+    firstClassesPathsData: unknown = null,
+    physiologyPathsData: unknown = null,
+    colonies: unknown = null,
+    suez: unknown = null,
+    edinburghRoutes: unknown = null,
+    womenDoctorsWarData: unknown = null,
+    womenDoctorsData: unknown = null,
+    womenCareers1915Data: unknown = null,
+    internationalMedics1926Data: Array<Record<string, string>> = [],
+    currentYear = startYear,
+    timelineAdvanceFrameId: number | null = null,
+    isAdvancingTimeline = false,
+    activeMilestoneIndex = -1,
+    pausedAtYear: number | null = null,
+    pausedMilestoneId: string | null = null,
+    menComparisonRequested = false,
+    csvDataReady = false,
+    jsonDataReady = false,
+    fontsReady = false,
+    mapReady = false,
+    mapWarmupProgress = 0,
+    loadError = "",
+    mapInstanceKey = 0,
+    hasDismissedLoading = false,
+    introVisible = false,
+    hasEnteredExperience = false,
+    reloadData: (() => void) | null = null,
+    backgroundMap: BackgroundMap,
+    mainTimeline: MainTimeline,
+    mapYear = startYear,
+    mapMilestoneId: string | null = null,
+    isStepReady = false,
+    stepError = "",
+    stepCheckFrameId: number | null = null,
+    stepCheckVersion = 0,
+    backButton: HTMLButtonElement,
+    nextButton: HTMLButtonElement,
+    navigationDirection = 1;
 
   $: readinessComplete = [csvDataReady, jsonDataReady, fontsReady, mapReady];
   $: readinessCount = readinessComplete.filter(Boolean).length;
@@ -127,25 +120,30 @@
   $: loadingStatus = isReadyToEnter ? "Ready" : "Loading";
 
   let womenMedicsData: Array<{ year: number; number: number }> = [],
-      menMedicsData: Array<{ year: number; number: number }> = [];
+    menMedicsData: Array<{ year: number; number: number }> = [];
   $: activeCredits = creditsByYear.find(
     (credits) => credits.year === pausedAtYear,
   );
   $: mapCredit = activeCredits?.map ?? "";
   $: imageCredit = activeCredits?.image ?? "";
   let edinburghSevenData: Array<Record<string, string>> = [];
+  let showEdinburghFortyCredits = false;
+  // Each visit starts with the portraits, including after returning from Reset.
+  $: if (pausedMilestoneId !== "edinburgh-forty") {
+    showEdinburghFortyCredits = false;
+  }
   const edinburghSevenNames = [
-    "Sophia Jex-Blake",
-    "Isabel Pryer",
-    "Mary Pechey",
-    "Matilda Chaplin",
-    "Helen Evans",
-    "Mary Anderson",
-    "Emily Bovell",
-  ],
-        edinburghSevenOrder = new Map(
-          edinburghSevenNames.map((name, index) => [name, index]),
-        );
+      "Sophia Jex-Blake",
+      "Isabel Pryer",
+      "Mary Pechey",
+      "Matilda Chaplin",
+      "Helen Evans",
+      "Mary Anderson",
+      "Emily Bovell",
+    ],
+    edinburghSevenOrder = new Map(
+      edinburghSevenNames.map((name, index) => [name, index]),
+    );
 
   type FirstClassesGeoDatum = {
     source_data?: {
@@ -180,9 +178,9 @@
     if (!fileName || fileName.toLowerCase() === "null") return undefined;
 
     const normalizedPath = fileName.startsWith("/")
-      ? fileName.slice(1)
-      : `img/edin_forty/${fileName}`,
-          src = publicUrl(normalizedPath);
+        ? fileName.slice(1)
+        : `img/edin_forty/${fileName}`,
+      src = publicUrl(normalizedPath);
     return `url("${src}")`;
   };
 
@@ -207,11 +205,11 @@
 
   const getAcademicYearEnd = (value: string | undefined) => {
     const [startText, endText] = String(value ?? "")
-      .trim()
-      .split(/[-–—]/)
-      .map((year) => year.trim()),
-          startYear = Number(startText),
-          endYear = Number(endText ?? startText);
+        .trim()
+        .split(/[-–—]/)
+        .map((year) => year.trim()),
+      startYear = Number(startText),
+      endYear = Number(endText ?? startText);
 
     if (!Number.isFinite(startYear) || !Number.isFinite(endYear)) {
       return Number.NaN;
@@ -222,8 +220,8 @@
     }
 
     const abbreviatedDigits = 10 ** endText.length,
-          endAcademicYear =
-            Math.floor(startYear / abbreviatedDigits) * abbreviatedDigits + endYear;
+      endAcademicYear =
+        Math.floor(startYear / abbreviatedDigits) * abbreviatedDigits + endYear;
 
     return endAcademicYear < startYear
       ? endAcademicYear + abbreviatedDigits
@@ -271,10 +269,10 @@
     }
 
     const countries = Array.from(countsByCountry.entries()).sort(
-      ([countryA, countA], [countryB, countB]) =>
-        countB - countA || countryA.localeCompare(countryB),
-    ),
-          maxCount = Math.max(...countries.map(([, count]) => count), 1);
+        ([countryA, countA], [countryB, countB]) =>
+          countB - countA || countryA.localeCompare(countryB),
+      ),
+      maxCount = Math.max(...countries.map(([, count]) => count), 1);
 
     return countries.map(([country, count]) => ({
       country,
@@ -330,6 +328,7 @@
   const waitForStep = async () => {
     const version = ++stepCheckVersion;
     await tick();
+    if (version !== stepCheckVersion) return;
     try {
       const card = document.querySelector(".milestone-card.is-active");
       await Promise.all(
@@ -354,6 +353,7 @@
       return;
     }
 
+    if (version !== stepCheckVersion) return;
     const check = () => {
       stepCheckFrameId = null;
       if (version !== stepCheckVersion || stepError) return;
@@ -365,6 +365,7 @@
       ) {
         isStepReady = true;
         tick().then(() => {
+          if (version !== stepCheckVersion || !hasEnteredExperience) return;
           const button = navigationDirection < 0 ? backButton : nextButton;
           (button?.disabled
             ? navigationDirection < 0
@@ -414,21 +415,21 @@
     }
 
     const fromYear = currentYear,
-          targetYear = milestone?.year ?? endYear;
+      targetYear = milestone?.year ?? endYear;
     // The two 1911 cards share a stem: switch cards without collapsing it.
     if (fromYear === targetYear) {
       finishAtMilestone(index);
       return;
     }
     const duration = Math.min(
-      maximumTimelineAdvanceDurationMs,
-      Math.max(
-        minimumTimelineAdvanceDurationMs,
-        (Math.abs(targetYear - fromYear) / timelineAdvanceYearsPerSecond) *
-          1_000,
+        maximumTimelineAdvanceDurationMs,
+        Math.max(
+          minimumTimelineAdvanceDurationMs,
+          (Math.abs(targetYear - fromYear) / timelineAdvanceYearsPerSecond) *
+            1_000,
+        ),
       ),
-    ),
-          startedAt = performance.now();
+      startedAt = performance.now();
 
     pausedAtYear = null;
     pausedMilestoneId = null;
@@ -501,6 +502,37 @@
     advanceToMilestone(0);
   };
 
+  const handleReset = async () => {
+    // Cancel both navigation and pending image/readiness checks before hiding the story.
+    stepCheckVersion += 1;
+    if (stepCheckFrameId !== null) cancelAnimationFrame(stepCheckFrameId);
+    stepCheckFrameId = null;
+    if (timelineAdvanceFrameId !== null)
+      cancelAnimationFrame(timelineAdvanceFrameId);
+    timelineAdvanceFrameId = null;
+
+    backgroundMap.resetView();
+    isAdvancingTimeline = false;
+    isStepReady = false;
+    stepError = "";
+    activeMilestoneIndex = -1;
+    currentYear = startYear;
+    pausedAtYear = null;
+    pausedMilestoneId = null;
+    menComparisonRequested = false;
+    navigationDirection = 1;
+    mapYear = startYear;
+    mapMilestoneId = null;
+    hasEnteredExperience = false;
+    introVisible = true;
+
+    // Keep the map component, its instance key, and all loaded data unchanged.
+    await tick();
+    document
+      .querySelector<HTMLButtonElement>(".explore-button")
+      ?.focus({ preventScroll: true });
+  };
+
   const handleMapReady = () => {
     mapWarmupProgress = 1;
     mapReady = true;
@@ -558,7 +590,7 @@
         womenMedicsData = rawWomenMedicsData
           .map((row: { year?: string; number?: string }) => {
             const year = getAcademicYearEnd(row.year),
-                  total = Number(row.number);
+              total = Number(row.number);
             return { year, number: total };
           })
           .filter(
@@ -569,7 +601,7 @@
         menMedicsData = rawMenMedicsData
           .map((row: { year?: string; number?: string }) => {
             const year = getAcademicYearEnd(row.year),
-                  total = Number(row.number);
+              total = Number(row.number);
             return { year, number: total };
           })
           .filter(
@@ -728,6 +760,14 @@
   {/key}
   {#if hasEnteredExperience}
     <nav class="step-navigation" aria-label="Milestone navigation">
+      <button
+        class="reset-button"
+        type="button"
+        aria-label="Reset visualization and return to the intro"
+        on:click={handleReset}
+      >
+        RESET
+      </button>
       {#if stepError}
         <div class="step-error" role="alert">
           <p>{stepError}</p>
@@ -795,11 +835,9 @@
   />
 
   {#if currentYear === 1682}
-    <h2 class="timeline-year-heading">
-      Edinburgh and Leith in 1682
-      <br />
-      John Adair's map of Midlothian, from around 1682
-    </h2>
+    <p class="timeline-map-credit milestone-map-credit">
+      Map: {edinburgh1682MapCredit}
+    </p>
   {/if}
 
   {#if pausedMilestoneId === "pause-1920"}
@@ -857,6 +895,8 @@
 
   {#each milestones as milestone (milestone.id)}
     {@const year = milestone.contentYear}
+    {@const cardCredits = creditsByYear.find((credits) => credits.year === year)}
+    {@const cardImageCredit = cardCredits?.image ?? ""}
     <div
       class="milestone-card"
       class:milestone-card--university-founded={year === 1583}
@@ -866,7 +906,7 @@
       class:is-active={pausedMilestoneId === milestone.id}
       bind:offsetHeight={milestoneCardHeights[milestone.id]}
       style:display={milestone.renderOnTimeline === false ? "none" : undefined}
-      style:left={`${clampedLeft(yearToX(milestone.year), year, milestone.year)}px`}
+      style:left={`${clampedLeft(yearToX(milestone.year), year)}px`}
       style:width={year === 1583 && pausedMilestoneId === milestone.id
         ? `${universityFoundedCardWidth}px`
         : undefined}
@@ -955,26 +995,59 @@
       {:else if year === 1869}
         <p class="edinburgh-forty-intro">
           The first women to matriculate at a university in the UK are well
-          known as the 'Edinburgh Seven'. What's much less known is that
+          known as the '<span class="edinburgh-seven-label">Edinburgh Seven</span>'.
+          What's much less known is that
           actually 40 women matriculated at the School of Medicine between 1869
           and 1873.
         </p>
-        <div class="edinburgh_forty">
-          {#each orderedEdinburghFortyData as d (d.name)}
-            <div
-              class="edinburgh_forty-item"
-              class:edinburgh_forty-item--edinburgh-seven={edinburghSevenOrder.has(
-                d.name,
-              )}
-            >
+        {#if showEdinburghFortyCredits}
+          <section
+            id="edinburgh-forty-content"
+            class="edinburgh-forty-credits"
+            aria-label="Portrait image credits"
+            tabindex="0"
+          >
+            <h2>Image credits</h2>
+            {#if cardCredits?.imageCredits?.length}
+              <ul>
+                {#each cardCredits.imageCredits as credit}
+                  <li>{credit}</li>
+                {/each}
+              </ul>
+            {:else}
+              <p>Image credits will be added here.</p>
+            {/if}
+          </section>
+        {:else}
+          <div id="edinburgh-forty-content" class="edinburgh_forty">
+            {#each orderedEdinburghFortyData as d (d.name)}
               <div
-                class="edinburgh_forty-circle"
-                style:background-image={edinburghFortyImageUrl(d.img)}
-              ></div>
-              <div class="edinburgh_forty-name">{d.name}</div>
-            </div>
-          {/each}
-        </div>
+                class="edinburgh_forty-item"
+                class:edinburgh_forty-item--edinburgh-seven={edinburghSevenOrder.has(
+                  d.name,
+                )}
+              >
+                <div
+                  class="edinburgh_forty-circle"
+                  style:background-image={edinburghFortyImageUrl(d.img)}
+                ></div>
+                <div class="edinburgh_forty-name">{d.name}</div>
+              </div>
+            {/each}
+          </div>
+        {/if}
+        {#if pausedMilestoneId === milestone.id}
+          <button
+            class="edinburgh-forty-credits-tab"
+            type="button"
+            aria-controls="edinburgh-forty-content"
+            aria-pressed={showEdinburghFortyCredits}
+            title={showEdinburghFortyCredits ? "Show portraits" : "Show image credits"}
+            on:click={() => showEdinburghFortyCredits = !showEdinburghFortyCredits}
+          >
+            Image credits
+          </button>
+        {/if}
       {:else if year === 1870}
         <div class="milestone-card-split-layout">
           <div class="milestone-card-split-half milestone-card-split-image">
@@ -1153,6 +1226,11 @@
       {:else}
         <!-- {milestoneLabels.get(year) ?? ""} -->
       {/if}
+      {#if cardImageCredit.trim()}
+        <div class="milestone-image-section">
+          <p class="milestone-image-credit">Image: {cardImageCredit}</p>
+        </div>
+      {/if}
     </div>
   {/each}
 </main>
@@ -1200,7 +1278,7 @@
     opacity: 0;
   }
 
-  .timeline-year-heading {
+  .timeline-map-credit.milestone-map-credit {
     position: absolute;
     top: 20px;
     left: 50%;
@@ -1211,10 +1289,6 @@
     padding: 5px 10px;
     border-radius: 5px;
     background-color: rgba(0, 0, 0, 0.7);
-    color: white;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.25;
     transform: translateX(-50%);
     pointer-events: none;
   }
@@ -1282,6 +1356,8 @@
     width: min(500px, calc(100vw - 32px));
     height: var(--milestone-card-max-height);
     container-type: size;
+    /* The credits tab sits outside the card's lower-right edge. */
+    overflow: visible;
   }
 
   .milestone-card--women-doctors-1911.is-active {
@@ -1325,6 +1401,14 @@
     line-height: 1.25;
   }
 
+  .edinburgh-seven-label {
+    display: inline-block;
+    padding: 0.05em 0.35em;
+    border-radius: 3px;
+    color: #fff;
+    white-space: nowrap;
+  }
+
   .milestone-card--split {
     padding: 0;
   }
@@ -1365,7 +1449,8 @@
     background-size: contain;
   }
 
-  .milestone-map-credit {
+  .milestone-map-credit,
+  .milestone-image-credit {
     flex: 0 0 auto;
     margin: 8px 5px 5px;
     color: rgb(150, 150, 150);
@@ -1376,10 +1461,20 @@
 
   .milestone-map-section {
     margin-top: 16px;
+  }
+
+  .milestone-map-section,
+  .milestone-image-section {
     border-top: 1px solid rgba(150, 150, 150, 0.5);
   }
 
-  .milestone-map-section .milestone-map-credit {
+  .milestone-image-section {
+    flex: 0 0 auto;
+    margin: 0 20px 20px;
+  }
+
+  .milestone-map-section .milestone-map-credit,
+  .milestone-image-section .milestone-image-credit {
     margin: 8px 0 0;
   }
 
@@ -1522,6 +1617,69 @@
     overflow: hidden;
   }
 
+  .edinburgh-forty-credits {
+    flex: 1 1 0;
+    min-height: 0;
+    padding: 12px 20px 20px;
+    overflow-y: auto;
+    color-scheme: dark;
+    overscroll-behavior-y: contain;
+    color: #c7cdd4;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .edinburgh-forty-credits h2 {
+    margin: 0 0 12px;
+    color: #fff;
+    font-size: 16px;
+  }
+
+  .edinburgh-forty-credits ul {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  .edinburgh-forty-credits li + li {
+    margin-top: 12px;
+  }
+
+  .edinburgh-forty-credits p {
+    margin: 0;
+  }
+
+  .edinburgh-forty-credits-tab {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    transform: translateX(100%);
+    width: 1.75rem;
+    min-height: 7.5rem;
+    padding: 8px 4px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-left: 0;
+    border-radius: 0 5px 5px 0;
+    background: #495563;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    cursor: pointer;
+  }
+
+  .edinburgh-forty-credits-tab:hover,
+  .edinburgh-forty-credits-tab[aria-pressed="true"] {
+    filter: brightness(1.2);
+  }
+
+  .edinburgh-forty-credits-tab:focus-visible,
+  .edinburgh-forty-credits:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+
   .edinburgh_forty-item {
     min-width: 0;
     min-height: 0;
@@ -1537,7 +1695,8 @@
     overflow: hidden;
   }
 
-  .edinburgh_forty-item--edinburgh-seven {
+  .edinburgh_forty-item--edinburgh-seven,
+  .edinburgh-seven-label {
     background: #495563;
   }
 
@@ -1608,6 +1767,34 @@
     stroke-linejoin: round;
   }
 
+  .reset-button {
+    position: absolute;
+    top: 80px;
+    left: 10px;
+    width: 5rem;
+    min-height: 2.5rem;
+    border: none;
+    border-radius: 0.2rem;
+    background: #001C23;
+    box-shadow: 0 0 10px rgb(235 245 255 / 35%);
+    color: rgb(241, 238, 238);
+    font-weight: 600;
+    font-size: 1.3rem;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .reset-button:hover {
+    filter: brightness(1.14);
+  }
+
+  .reset-button:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 2px 4px rgb(0 0 0 / 45%),
+      0 0 8px rgb(235 245 255 / 30%);
+  }
+
   .step-error {
     position: absolute;
     top: 1rem;
@@ -1639,6 +1826,7 @@
   }
 
   .milestone-arrow:focus-visible,
+  .reset-button:focus-visible,
   .retry-button:focus-visible {
     outline: 3px solid #fff;
     outline-offset: 3px;

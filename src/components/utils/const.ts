@@ -245,10 +245,17 @@ export const timelineImageMarkers: ImageMarkerConfig[] = [
 ];
 
 // Add a credit object for each milestone year that needs map or image credits.
+// Use the card's contentYear; several cards share the same timeline/stem year.
+// Fill in image to display an Image section. Empty image references stay hidden.
 export const creditsByYear = [
   {
     year: 1583,
     map: "Edenburgum Scotiae Metropolis Cologne: G. Braun & F. Hogenberg, ca. 1582",
+    image: "",
+  },
+  {
+    year: 1682,
+    map: "John Adair's map of Midlothian, from around 1682",
     image: "",
   },
   {
@@ -275,6 +282,28 @@ export const creditsByYear = [
       "Street elevation from north east showing Mary Erskine School, 1910. Historic Environment Scotland Archives, via Trove.scot, image 2657634.",
   },
   {
+    year: 1869,
+    map: "",
+    image: "",
+    // Plain text keeps the portrait credits inside the exhibition without external links.
+    imageCredits: [
+      "Agnes McLaren (1837–1913) — Photographer unknown. Wikimedia Commons.",
+      "Alice Jane Shannon Stewart Ker (1853–1943) — Photographer unknown. Source not identified.",
+      "Edith Pechey (1845–1908) — Thomas Fall. National Portrait Gallery, London, NPG x12742. Wikimedia Commons.",
+      "Eliza Louisa Walker Dunbar (1845–1925) — William Thomas Pike, 1898. Bristol in 1898: Contemporary Biographies, Vol. 2, p. 268. Wikimedia Commons.",
+      "Emily Rosaline Orme (1835–1915) — Dante Gabriel Rossetti, c. 1853. Wikimedia Commons.",
+      "Flora Stevenson (1839–1905) — Alexander Ignatius Roche, c. 1904. National Galleries of Scotland, PG 643.",
+      "Isabel Thorne (1834–1910) — Look and Learn Picture Library, image YW012228L.",
+      "Sophia Jex-Blake (1840–1912) — Photographer unknown. Wikimedia Commons. Alternative image: Wellcome Collection.",
+      "Louisa Stevenson (1835–1908) — Photographer unknown. The Woman at Home, 2 January 1895, p. 269. Wikimedia Commons.",
+      "Margaret Orr — Roger Jeffreys; Ancestry.com.",
+      "Martha Cadell — Roger Jeffreys; Ancestry.com.",
+      "Martha Cash — Roger Jeffreys; Ancestry.com.",
+      "Matilda Chaplin — Roger Jeffreys; Ancestry.com.",
+      "Mary Adamson Anderson Marshall (1837–1910) — Photographer unknown. Hibbert Family Tree, John Hibbert.",
+    ],
+  },
+  {
     year: 1870,
     map: "Plan of Edinburgh & Leith with Suburbs, from Ordnance and Actual Surveys. Constructed for the Post Office Directory. By John Bartholomew, F.R.G.S. 1875",
     image: "Surgeons' Hall, Edinburgh, c. 1870. The National Archives",
@@ -296,5 +325,10 @@ export const creditsByYear = [
     map: "Plan of Edinburgh and Leith with Suburbs, from Ordnance and Actual Surveys. Constructed for the Post Office Directory by John Bartholomew. 1888-9",
     image:
       "General view of Minto House, Chambers Street incorporating Free Tron Church, 1880. Historic Environment Scotland / Canmore, via trove.scot",
+  },
+  {
+    year: 1911,
+    map: "",
+    image: "Royal Infirmary Clinique, P/PL1/C/062, 1912/13 Winter session. Courtesy of the Lothina Health Services Archive, Edinburgh.",
   },
 ];

@@ -2400,6 +2400,23 @@
     ![mapOverlay1682, oldMapOverlay, firstClassesMapOverlay,
       physiologyMapOverlay, mapOverlay1886].some((overlay) => overlay.isFading());
 
+  // Reset the view in place: constructing another Map would start another Mapbox load.
+  export const resetView = () => {
+    for (const frame of pathAnimationFrames.values()) cancelAnimationFrame(frame);
+    pathAnimationFrames.clear();
+
+    for (const cleanup of pointTapInteractionCleanups.values()) cleanup();
+    pointTapInteractionCleanups.clear();
+    for (const overlay of [mapOverlay1682, oldMapOverlay, firstClassesMapOverlay,
+      physiologyMapOverlay, mapOverlay1886]) {
+      overlay.remove();
+    }
+
+    map.stop();
+    hideWomenDoctors1911PhotoBirthplaceConnections();
+    map.jumpTo({ ...initialMapCamera, bearing: 0, pitch: 0, padding: 0 });
+  };
+
   const warmStoryCameraViews = async () => {
     for (const [index, view] of storyCameraViews.entries()) {
       if (isDestroyed) return false;
@@ -2661,6 +2678,7 @@
     padding: 16px;
     border-radius: 8px;
     background: #151c24;
+    color-scheme: dark;
     color: #fff;
     box-shadow: 0 4px 18px rgb(0 0 0 / 40%);
     font-size: 16px;

@@ -10,6 +10,58 @@
       Start
     </button>
   </div>
+  <dl class="intro-credits" aria-label="Credits">
+    <div>
+      <dt>Visualization / Web Development:</dt>
+      <dd>
+        Tomas Vancisin
+        <span>(EFI, Data-Led Methods and Research Technology)</span>
+      </dd>
+    </div>
+    <div>
+      <dt>First English Classes Dataset:</dt>
+      <dd>
+        Rachel Hosker
+        <span>(University Archivist and Research Collections Manager)</span>
+      </dd>
+      <dd>
+        Tomas Vancisin
+        <span>(EFI, Data-Led Methods and Research Technology)</span>
+      </dd>
+    </div>
+    <div>
+      <dt>Physiology Classes Dataset:</dt>
+      <dd>
+        Rachel Hosker
+        <span>(University Archivist and Research Collections Manager)</span>
+      </dd>
+      <dd>
+        Tomas Vancisin
+        <span>(EFI, Data-Led Methods and Research Technology)</span>
+      </dd>
+    </div>
+    <div>
+      <dt>Women Doctors / Edinburgh 40 Dataset:</dt>
+      <dd>
+        Roger Jeffery
+        <span>(School of Social and Political Science)</span>
+      </dd>
+    </div>
+    <div>
+      <dt>International Medics Dataset:</dt>
+      <dd>
+        Tess Rodrigues
+        <span>(Heritage Collections)</span>
+      </dd>
+    </div>
+    <div>
+      <dt>Student Numbers (1836 - 1966) Dataset:</dt>
+      <dd>
+        John Martin
+        <span>(Open University)</span>
+      </dd>
+    </div>
+  </dl>
 </section>
 
 <style>
@@ -17,22 +69,53 @@
     position: fixed;
     z-index: 20;
     inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 2rem;
     padding: clamp(1rem, 4vw, 2.5rem);
     background: black;
     color: #fff;
     pointer-events: none;
+    
   }
 
   .intro-content {
     pointer-events: auto;
+    max-width: min(100%, 42rem);
   }
 
-  .intro-content {
-    max-width: min(100%, 42rem);
-    margin-top: auto;
+  .intro-credits {
+    width: min(100%, 28rem);
+    justify-self: end;
+    margin: 0;
+    font-size: clamp(0.875rem, 1.1vw, 1rem);
+    line-height: 1;
+    text-align: right;
+    pointer-events: auto;
+        letter-spacing: -0.05em;
+
+  }
+
+  .intro-credits > div + div {
+    margin-top: 0.75rem;
+  }
+
+  .intro-credits dt {
+    font-weight: 700;
+  }
+
+  .intro-credits dd {
+    margin: 0.15rem 0 0;
+    color: #c7cdd4;
+  }
+
+  .intro-credits dd + dd {
+    margin-top: 0.4rem;
+  }
+
+  .intro-credits dd span {
+    display: block;
   }
 
   .eyebrow {
@@ -72,5 +155,15 @@
   .explore-button:focus-visible {
     outline: 3px solid #fff;
     outline-offset: 4px;
+  }
+
+  @media (max-width: 48rem) {
+    .intro-screen {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: safe end;
+      overflow-y: auto;
+      pointer-events: auto;
+    }
+
   }
 </style>

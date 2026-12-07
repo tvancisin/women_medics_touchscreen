@@ -62,7 +62,6 @@
 <style>
   .map-instructions {
     position: absolute;
-    /* Leave the existing top-right Mapbox logo visible above the panel. */
     top: 5px;
     right: 5px;
     z-index: 3;
