@@ -31,7 +31,7 @@ export const milestones: Milestone[] = [
     id: "james-barry",
     year: 1809,
     contentYear: 1809,
-    label: "Margaret Bulkley/James Barry",
+    label: "Margaret Bulkley / James Barry",
   },
   {
     id: "elizabeth-garrett",

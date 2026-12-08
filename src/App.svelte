@@ -5,6 +5,8 @@
   import { creditsByYear, milestones } from "./components/utils/const";
   import AppIntro from "./components/intro/AppIntro.svelte";
   import AppLoadingScreen from "./components/intro/AppLoadingScreen.svelte";
+  import ExperienceGuide from "./components/intro/ExperienceGuide.svelte";
+  import { experienceGuideSteps } from "./components/intro/guide";
   import BackgroundMap from "./components/map/BackgroundMap.svelte";
   import MainTimeline from "./components/timeline/MainTimeline.svelte";
 
@@ -25,10 +27,10 @@
     universityFoundedImageAspectRatio = 7272 / 5461,
     milestoneCardMaxHeightRatio = 0.7,
     milestoneCardStemGap = 5;
-  // Heading (22px), its vertical margins (21px), and the card's 5px top/bottom padding.
-  const universityFoundedCardChromeHeight = 53;
-  // One 15px credit line, the shared 16px image gap, and a 5px bottom margin.
-  const universityFoundedMapCreditHeight = 36;
+  // Heading (22px), its 10px image gap, and 12px top/bottom card padding.
+  const universityFoundedCardChromeHeight = 56;
+  // One 15px credit line and its 10px image gap.
+  const universityFoundedMapCreditHeight = 25;
 
   // Position cards by their content, since several cards share the 1911 stem.
   const card_left = [1726, 1809];
@@ -94,6 +96,8 @@
     hasDismissedLoading = false,
     introVisible = false,
     hasEnteredExperience = false,
+    guideVisible = false,
+    guideStepIndex = 0,
     reloadData: (() => void) | null = null,
     backgroundMap: BackgroundMap,
     mainTimeline: MainTimeline,
@@ -311,7 +315,7 @@
       milestoneCardMaxHeight -
         universityFoundedCardChromeHeight -
         universityFoundedMapCreditHeight,
-    ) * universityFoundedImageAspectRatio;
+    ) * universityFoundedImageAspectRatio + 24; // Include the two 12px side insets.
   $: universityFoundedCardWidth = Math.min(
     universityFoundedPreferredWidth,
     Math.max(0, width - margin.left),
@@ -365,7 +369,7 @@
       ) {
         isStepReady = true;
         tick().then(() => {
-          if (version !== stepCheckVersion || !hasEnteredExperience) return;
+          if (version !== stepCheckVersion || !hasEnteredExperience || guideVisible) return;
           const button = navigationDirection < 0 ? backButton : nextButton;
           (button?.disabled
             ? navigationDirection < 0
@@ -400,6 +404,7 @@
   const advanceToMilestone = (index: number) => {
     const milestone = milestones[index];
     if (
+      guideVisible ||
       index < 0 ||
       index > milestones.length ||
       isAdvancingTimeline ||
@@ -495,14 +500,25 @@
   };
 
   const handleExplore = () => {
+    guideStepIndex = 0;
     introVisible = false;
     hasEnteredExperience = true;
     // Reveal the first card with the intro handoff, without an empty-map interval.
     currentYear = milestones[0].year;
     advanceToMilestone(0);
+    // Show the guide with the first card, without waiting for its animations to settle.
+    guideVisible = true;
+  };
+
+  const handleGuideComplete = async () => {
+    guideVisible = false;
+    await tick();
+    nextButton?.focus({ preventScroll: true });
   };
 
   const handleReset = async () => {
+    guideVisible = false;
+    guideStepIndex = 0;
     // Cancel both navigation and pending image/readiness checks before hiding the story.
     stepCheckVersion += 1;
     if (stepCheckFrameId !== null) cancelAnimationFrame(stepCheckFrameId);
@@ -547,6 +563,7 @@
   };
 
   const handleMapLoadError = () => {
+    guideVisible = false;
     if (hasEnteredExperience) {
       isStepReady = false;
       stepError = "The map could not load. Check your connection and retry.";
@@ -753,6 +770,7 @@
       showWomenDoctorCareerLocations={mapMilestoneId === "career-locations"}
       showInternationalMedics1926={mapMilestoneId ===
         "international-female-medics"}
+      showGuideTapHint={Boolean(guideVisible && experienceGuideSteps[guideStepIndex]?.showTapHint)}
       onReady={handleMapReady}
       onLoadError={handleMapLoadError}
       onWarmupProgress={handleMapWarmupProgress}
@@ -786,9 +804,9 @@
         class="milestone-arrow milestone-arrow--back"
         type="button"
         aria-label="Previous milestone"
-        style:visibility={!isStepReady || activeMilestoneIndex <= 0
-          ? "hidden"
-          : "visible"}
+        style:visibility={guideVisible || (isStepReady && activeMilestoneIndex > 0)
+          ? "visible"
+          : "hidden"}
         disabled={!isStepReady || activeMilestoneIndex <= 0}
         on:click={handlePreviousMilestone}
       >
@@ -801,10 +819,9 @@
         class="milestone-arrow milestone-arrow--next"
         type="button"
         aria-label="Next milestone"
-        style:visibility={!isStepReady ||
-        activeMilestoneIndex >= milestones.length
-          ? "hidden"
-          : "visible"}
+        style:visibility={guideVisible || (isStepReady && activeMilestoneIndex < milestones.length)
+          ? "visible"
+          : "hidden"}
         disabled={!isStepReady || activeMilestoneIndex >= milestones.length}
         on:click={handleNextMilestone}
       >
@@ -1257,6 +1274,10 @@
   <AppIntro onExplore={handleExplore} />
 {/if}
 
+{#if hasEnteredExperience && guideVisible}
+  <ExperienceGuide bind:stepIndex={guideStepIndex} onComplete={handleGuideComplete} />
+{/if}
+
 <style>
   main {
     width: 100%;
@@ -1318,8 +1339,9 @@
   }
 
   .milestone-card {
-    --milestone-content-gap: 16px;
-    --milestone-reference-gap: 12px;
+    --milestone-card-padding: 12px;
+    --milestone-content-gap: 10px;
+    --milestone-reference-gap: 8px;
     position: absolute;
     top: var(--milestone-card-top);
     z-index: 2;
@@ -1368,8 +1390,8 @@
 
   .milestone-card--chart-note.is-active {
     width: 300px;
-    padding: 0.5rem;
-    gap: 0.5rem;
+    padding: var(--milestone-card-padding);
+    gap: 0;
   }
 
   .milestone-card--chart-right {
@@ -1385,9 +1407,13 @@
     font-style: normal;
   }
 
+  .milestone-card--chart-note .milestone-map-section {
+    padding-bottom: 0;
+  }
+
   .milestone-card-heading {
     flex: 0 0 auto;
-    /* margin: 10px 10px 5px; */
+    margin: var(--milestone-card-padding) var(--milestone-card-padding) var(--milestone-content-gap);
     color: #fff;
     font-size: 18px;
     font-weight: 700;
@@ -1397,7 +1423,7 @@
 
   .edinburgh-forty-intro {
     flex: 0 0 auto;
-    margin: 0 16px 8px;
+    margin: 0 var(--milestone-card-padding) var(--milestone-content-gap);
     color: rgb(202, 202, 202);
     font-size: 14px;
     line-height: 1.25;
@@ -1415,15 +1441,11 @@
     padding: 0;
   }
 
-  .milestone-card--split .milestone-card-heading {
-    margin: 12px 16px var(--milestone-content-gap);
-  }
-
   .milestone-card-text-only {
     width: 100%;
     flex: 0 0 auto;
     box-sizing: border-box;
-    padding: 0 20px 20px;
+    padding: 0 var(--milestone-card-padding) var(--milestone-card-padding);
     text-align: left;
   }
 
@@ -1437,22 +1459,22 @@
   .milestone-card--university-founded.is-active {
     width: min(90vw, 800px);
     flex-direction: column;
-    padding: 5px;
+    padding: var(--milestone-card-padding);
   }
 
   .milestone-card--university-founded .milestone-card-heading {
-    margin: 5px 5px var(--milestone-content-gap);
+    margin: 0 0 var(--milestone-content-gap);
   }
 
   .milestone-card--university-founded > .milestone-map-credit {
-    margin-top: var(--milestone-content-gap);
+    margin: var(--milestone-content-gap) 0 0;
   }
 
   .university-founded-card-image {
-    width: calc(100% + 10px);
+    width: 100%;
     min-height: 0;
     flex: 1 1 auto;
-    margin: 0 -5px;
+    margin: 0;
     background-color: #000;
     background-position: center;
     background-repeat: no-repeat;
@@ -1481,13 +1503,20 @@
 
   .milestone-image-section {
     flex: 0 0 auto;
-    margin: 0 20px;
-    padding: var(--milestone-reference-gap) 0;
+    margin: 0 var(--milestone-card-padding);
+    padding: var(--milestone-reference-gap) 0 var(--milestone-card-padding);
+  }
+
+  /* The last reference uses the outer inset when there is no following divider. */
+  .milestone-card-text-only:last-child > .milestone-map-section,
+  .milestone-card-split-layout:last-child .milestone-map-section {
+    padding-bottom: var(--milestone-card-padding);
   }
 
   .milestone-map-section .milestone-map-credit,
   .milestone-image-section .milestone-image-credit {
     margin: 0;
+    font-style: italic;
   }
 
   .milestone-card--split .milestone-card-split-layout {
@@ -1513,7 +1542,7 @@
     flex: 0 1 auto;
     width: 100%;
     max-height: 45vh;
-    padding: 0 0.5rem;
+    padding: 0 var(--milestone-card-padding);
     overflow: hidden;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1525,7 +1554,7 @@
     flex: 0 0 auto;
     flex-direction: column;
     align-items: stretch;
-    padding: var(--milestone-content-gap) 20px;
+    padding: var(--milestone-content-gap) var(--milestone-card-padding) var(--milestone-card-padding);
     text-align: left;
   }
 
@@ -1558,7 +1587,7 @@
     flex: 1 1 auto;
     min-height: 0;
     box-sizing: border-box;
-    padding: 18px;
+    padding: 0 var(--milestone-card-padding) var(--milestone-card-padding);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -1575,7 +1604,7 @@
 
   .career-chart .milestone-card-title {
     flex: 0 0 auto;
-    margin-bottom: 12px;
+    margin-bottom: var(--milestone-content-gap);
   }
 
   .career-country-row {
@@ -1630,14 +1659,14 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
     grid-template-rows: repeat(8, minmax(0, 1fr));
     gap: clamp(1px, 0.4cqh, 3px);
-    padding: clamp(1px, 0.4cqh, 3px);
+    padding: 0 var(--milestone-card-padding) var(--milestone-card-padding);
     overflow: hidden;
   }
 
   .edinburgh-forty-credits {
     flex: 1 1 0;
     min-height: 0;
-    padding: 12px 20px 20px;
+    padding: 0 var(--milestone-card-padding) var(--milestone-card-padding);
     overflow-y: auto;
     color-scheme: dark;
     overscroll-behavior-y: contain;
@@ -1648,7 +1677,7 @@
   }
 
   .edinburgh-forty-credits h2 {
-    margin: 0 0 12px;
+    margin: 0 0 var(--milestone-content-gap);
     color: #fff;
     font-size: 16px;
   }
@@ -1659,7 +1688,7 @@
   }
 
   .edinburgh-forty-credits li + li {
-    margin-top: 12px;
+    margin-top: var(--milestone-content-gap);
   }
 
   .edinburgh-forty-credits p {

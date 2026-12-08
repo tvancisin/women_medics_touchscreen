@@ -305,8 +305,8 @@
       x2={yearToX(menMissingnessData[1].year)}
       y2={yScale(menMissingnessData[1].number)}
     >
-      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0" />
-      <stop offset="100%" stop-color="#7dd3fc" stop-opacity="1" />
+      <stop offset="0%" stop-color="#fff" stop-opacity="0" />
+      <stop offset="100%" stop-color="#fff" stop-opacity="0.7" />
     </linearGradient>
   </defs>
 {/if}
@@ -321,8 +321,8 @@
       x2={yearToX(menTrailingMissingnessData[1].year)}
       y2={yScale(menTrailingMissingnessData[1].number)}
     >
-      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="1" />
-      <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0" />
+      <stop offset="0%" stop-color="#fff" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#fff" stop-opacity="0" />
     </linearGradient>
   </defs>
 {/if}
@@ -471,7 +471,7 @@
   }
 
   .men-missingness-label {
-    fill: rgba(125, 211, 252, 0.7);
+    fill: rgba(255, 255, 255, 0.7);
     font-size: 11px;
     pointer-events: none;
   }

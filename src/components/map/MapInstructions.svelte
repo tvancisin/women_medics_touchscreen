@@ -42,17 +42,17 @@
     <span>Pinch to zoom</span>
   </p>
   {#if showStudentTapHint}
-    <p class="instruction-row">
+    <p class="instruction-row" data-guide-target="map-details">
       <svg
         viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
+        fill="#fff"
+        fill-opacity="0.8"
+        stroke="#000"
+        stroke-width="1"
         aria-hidden="true"
         focusable="false"
       >
-        <circle cx="12" cy="12" r="8" />
-        <circle cx="12" cy="12" r="2" fill="currentColor" />
+        <circle cx="12" cy="12" r="5" />
       </svg>
       <span>Tap a circle for details</span>
     </p>

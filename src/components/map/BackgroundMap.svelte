@@ -21,6 +21,7 @@
 
   // Component inputs
   export let currentYear: number;
+  export let showGuideTapHint = false;
   export let garrettJourneyData: unknown = null;
   export let barryJourneyData: unknown = null;
   export let riotData: unknown = null;
@@ -2542,7 +2543,8 @@
 >
   <div bind:this={mapContainer} class="map"></div>
   <MapInstructions
-    showStudentTapHint={currentYear === firstClassesYear ||
+    showStudentTapHint={showGuideTapHint ||
+      currentYear === firstClassesYear ||
       currentYear === edinburghSevenYear ||
       currentYear === physiologyYear ||
       showWomenDoctorBirthplaces ||

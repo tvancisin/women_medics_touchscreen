@@ -203,6 +203,7 @@
     <!-- background below -->
     <rect
       class="timeline-background"
+      data-guide-target="timeline"
       x="0"
       y={timelineY}
       {width}

@@ -85,13 +85,17 @@
     max-width: min(100%, 42rem);
   }
 
+
+/* also, for the equal gaps inside the cards, the gaps between images and text inside the card should be smaller than the padding around the card. not much smaller but smaller. right now the padding is smaller than the gaps.and in general, the gaps and padding could be smaller.  */
+
   .intro-credits {
     width: min(100%, 28rem);
     justify-self: end;
     margin: 0;
-    font-size: clamp(0.875rem, 1.1vw, 1rem);
+    font-size: 14px;
     line-height: 1;
     text-align: right;
+    color: rgb(168, 168, 168);
     pointer-events: auto;
         letter-spacing: -0.05em;
 
