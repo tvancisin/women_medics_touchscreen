@@ -25,10 +25,10 @@
     universityFoundedImageAspectRatio = 7272 / 5461,
     milestoneCardMaxHeightRatio = 0.7,
     milestoneCardStemGap = 5;
-  // Heading (22px), its vertical margins (13px), and the card's 5px top/bottom padding.
-  const universityFoundedCardChromeHeight = 45;
-  // The 1583 map credit occupies one line plus its vertical margins.
-  const universityFoundedMapCreditHeight = 28;
+  // Heading (22px), its vertical margins (21px), and the card's 5px top/bottom padding.
+  const universityFoundedCardChromeHeight = 53;
+  // One 15px credit line, the shared 16px image gap, and a 5px bottom margin.
+  const universityFoundedMapCreditHeight = 36;
 
   // Position cards by their content, since several cards share the 1911 stem.
   const card_left = [1726, 1809];
@@ -1318,6 +1318,8 @@
   }
 
   .milestone-card {
+    --milestone-content-gap: 16px;
+    --milestone-reference-gap: 12px;
     position: absolute;
     top: var(--milestone-card-top);
     z-index: 2;
@@ -1327,7 +1329,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: rgb(150, 150, 150);
+    color: rgb(202, 202, 202);
     font-size: 10px;
     border-radius: 5px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
@@ -1396,7 +1398,7 @@
   .edinburgh-forty-intro {
     flex: 0 0 auto;
     margin: 0 16px 8px;
-    color: rgb(150, 150, 150);
+    color: rgb(202, 202, 202);
     font-size: 14px;
     line-height: 1.25;
   }
@@ -1411,6 +1413,10 @@
 
   .milestone-card--split {
     padding: 0;
+  }
+
+  .milestone-card--split .milestone-card-heading {
+    margin: 12px 16px var(--milestone-content-gap);
   }
 
   .milestone-card-text-only {
@@ -1435,7 +1441,11 @@
   }
 
   .milestone-card--university-founded .milestone-card-heading {
-    margin: 5px 5px 8px;
+    margin: 5px 5px var(--milestone-content-gap);
+  }
+
+  .milestone-card--university-founded > .milestone-map-credit {
+    margin-top: var(--milestone-content-gap);
   }
 
   .university-founded-card-image {
@@ -1453,14 +1463,15 @@
   .milestone-image-credit {
     flex: 0 0 auto;
     margin: 8px 5px 5px;
-    color: rgb(150, 150, 150);
+    color: rgb(202, 202, 202);
     font-size: 12px;
     font-style: italic;
     line-height: 1.25;
   }
 
   .milestone-map-section {
-    margin-top: 16px;
+    margin-top: var(--milestone-content-gap);
+    padding: var(--milestone-reference-gap) 0;
   }
 
   .milestone-map-section,
@@ -1470,12 +1481,13 @@
 
   .milestone-image-section {
     flex: 0 0 auto;
-    margin: 0 20px 20px;
+    margin: 0 20px;
+    padding: var(--milestone-reference-gap) 0;
   }
 
   .milestone-map-section .milestone-map-credit,
   .milestone-image-section .milestone-image-credit {
-    margin: 8px 0 0;
+    margin: 0;
   }
 
   .milestone-card--split .milestone-card-split-layout {
@@ -1501,7 +1513,7 @@
     flex: 0 1 auto;
     width: 100%;
     max-height: 45vh;
-    padding: 0.5rem;
+    padding: 0 0.5rem;
     overflow: hidden;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1513,9 +1525,14 @@
     flex: 0 0 auto;
     flex-direction: column;
     align-items: stretch;
-    padding: 20px;
-    padding-top: 5px;
+    padding: var(--milestone-content-gap) 20px;
     text-align: left;
+  }
+
+  /* Reference sections supply their own bottom gap before the next divider. */
+  .milestone-card-text-only:has(> .milestone-map-section),
+  .milestone-card-split-text:has(> .milestone-map-section) {
+    padding-bottom: 0;
   }
 
   .milestone-card-title {
@@ -1657,7 +1674,7 @@
     width: 1.75rem;
     min-height: 7.5rem;
     padding: 8px 4px;
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    border: 0px solid rgba(255, 255, 255, 0.35);
     border-left: 0;
     border-radius: 0 5px 5px 0;
     background: #495563;
@@ -1776,7 +1793,7 @@
     border: none;
     border-radius: 0.2rem;
     background: #001C23;
-    box-shadow: 0 0 10px rgb(235 245 255 / 35%);
+    box-shadow: 0 0 5px rgb(235 245 255 / 15%);
     color: rgb(241, 238, 238);
     font-weight: 600;
     font-size: 1.3rem;

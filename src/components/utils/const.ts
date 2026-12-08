@@ -118,14 +118,24 @@ export const milestones: Milestone[] = [
 
 export const historicalEvents = [
   {
+    startYear: 1590,
+    endYear: 1591,
+    description: "MICROSCOPE",
+  },
+  {
     startYear: 1628,
     endYear: 1629,
-    description: "BLOOD CIRCULATION",
+    description: "BLOOD CIRCULATION\nDISCOVERED",
   },
   {
     startYear: 1670,
-    endYear: 1680,
-    description: "FIRST MICROORGANISMS OBSERVED",
+    endYear: 1671,
+    description: "FIRST MICROORGANISMS\nOBSERVED",
+  },
+  {
+    startYear: 1687,
+    endYear: 1688,
+    description: "NEWTON'S LAWS\nOF MOTION",
   },
   {
     startYear: 1740,
@@ -133,15 +143,20 @@ export const historicalEvents = [
     description: "SCOTTISH ENLIGHTENMENT",
   },
   {
-    startYear: 1840,
-    endYear: 1850,
-    description: "LONDON-EDINBURGH RAILWAY",
+    startYear: 1825,
+    endYear: 1826,
+    description: "DARWIN STUDIES\nIN EDINBURGH",
   },
-  // {
-  //   startYear: 1879,
-  //   endYear: 1880,
-  //   description: "ROYAL INFIRMARY (NOW EFI)",
-  // },
+  {
+    startYear: 1846,
+    endYear: 1847,
+    description: "LONDON-EDINBURGH\nRAILWAY OPENS",
+  },
+  {
+    startYear: 1879,
+    endYear: 1880,
+    description: "ROYAL INFIRMARY\nOPENS (NOW EFI)",
+  },
 
   // {
   //   startYear: 1884,
@@ -158,25 +173,35 @@ export const historicalEvents = [
   //   endYear: 1903,
   //   description: "SUFFRAGE"
   // },
-  {
-    startYear: 1886,
-    endYear: 1911,
-    description: "NON-UNIVERSITY MEDICAL EDUCATION",
-  },
+  // {
+  //   startYear: 1886,
+  //   endYear: 1911,
+  //   description: "NON-UNIVERSITY\nMEDICAL EDUCATION",
+  // },
   {
     startYear: 1914,
     endYear: 1918,
     description: "WW1",
   },
-  // {
-  //   startYear: 1928,
-  //   endYear: 1929,
-  //   description: "VOTING RIGHTS"
-  // },
+  {
+    startYear: 1928,
+    endYear: 1929,
+    description: "EQUAL VOTING\nRIGHTS"
+  },
   {
     startYear: 1939,
     endYear: 1945,
     description: "WW2",
+  },
+  {
+    startYear: 1960,
+    endYear: 1961,
+    description: "FIRST KIDNEY\nTRANSPLANT",
+  },
+  {
+    startYear: 1996,
+    endYear: 1997,
+    description: "DOLLY THE\nSHEEP CLONED",
   },
 ];
 
@@ -329,6 +354,7 @@ export const creditsByYear = [
   {
     year: 1911,
     map: "",
-    image: "Royal Infirmary Clinique, P/PL1/C/062, 1912/13 Winter session. Courtesy of the Lothina Health Services Archive, Edinburgh.",
+    image:
+      "Royal Infirmary Clinique, P/PL1/C/062, 1912/13 Winter session. Courtesy of the Lothina Health Services Archive, Edinburgh.",
   },
 ];

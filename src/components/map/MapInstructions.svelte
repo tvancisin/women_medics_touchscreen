@@ -69,10 +69,9 @@
     gap: 16px;
     box-sizing: border-box;
     max-width: calc(100% - 48px);
-    padding: 12px 16px;
+    padding: 5px 10px;
     border-radius: 5px;
     background: rgb(0, 28, 35);
-    box-shadow: 0 4px 14px rgb(0 0 0 / 25%);
     color: #fff;
     font-family: var(--font-sans);
     font-size: 16px;

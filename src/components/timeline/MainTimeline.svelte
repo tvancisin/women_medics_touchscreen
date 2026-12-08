@@ -220,11 +220,12 @@
       ></line>
     {/if}
 
+    <!-- the main timeline -->
     {#each tickValues as year}
       <g class="tick" transform={`translate(${yearToX(year)}, ${timelineY})`}>
         <line x1="0" y1="0" x2="0" y2={tickLength}></line>
         {#if year !== startYear}
-          <text x="0" y={tickLength + 20} text-anchor="middle">{year}</text>
+          <text x="0" y={tickLength + 15} text-anchor="middle">{year}</text>
         {/if}
       </g>
     {/each}
