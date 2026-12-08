@@ -17,6 +17,7 @@
   // Share the chart tip and count with the HTML overlays above the chart.
   export let markerY = 0;
   export let countLabel = "";
+  export let countLabelX = 0;
 
   const chartPaddingBottom = 0;
   const chartPaddingTop = 50;
@@ -64,43 +65,6 @@
 
   export const isSettled = () =>
     !menComparisonActive || !menMedicsData.length || menDrawYear === menChartEndYear;
-
-  $: projectionData =
-    womenMedicsData.length === 0
-      ? []
-      : (() => {
-          const last = [...womenMedicsData]
-            .sort((a, b) => a.year - b.year)
-            .at(-1);
-
-          if (!last) return [];
-
-          const data = [{ year: last.year, number: last.number }];
-
-          for (let year = last.year + 1; year <= 2026; year++) {
-            data.push({
-              year,
-              number: last.number + (year - last.year) * 2,
-            });
-          }
-
-          return data;
-        })();
-
-  $: projectionVisibleData =
-    currentYear <= 1966
-      ? []
-      : projectionData.filter(
-          (d) =>
-            d.year <= currentYear &&
-            d.year >= domainStartYear &&
-            d.year <= domainEndYear,
-        );
-
-  $: projectionPath = d3
-    .line<WomenMedicsDatum>()
-    .x((d) => yearToX(d.year))
-    .y((d) => yScale(d.number))(projectionVisibleData);
 
   // Keep values up to the current animated year only.
   $: visibleData = womenMedicsData
@@ -205,14 +169,17 @@
     menMissingnessData.length === 2 &&
     menMissingnessPath;
 
-  // Continue the final observed direction for a short distance beyond the
-  // men's data to signal where the series becomes unavailable.
-  $: menTrailingMissingnessData = (() => {
-    const sortedMenData = [...menMedicsData].sort((a, b) => a.year - b.year);
-    const last = sortedMenData.at(-1);
-    const previous = sortedMenData.at(-2);
+  // Continue each series' final observed direction briefly to signal missing
+  // data, without adding observations to its area or count.
+  const getTrailingMissingnessData = (data: WomenMedicsDatum[]) => {
+    const last = data.at(-1);
+    const previous = data.at(-2);
 
-    if (!last || !previous || last.year >= trailingMissingDataEndYear) return [];
+    if (
+      !last || !previous ||
+      last.year <= previous.year ||
+      last.year >= trailingMissingDataEndYear
+    ) return [];
 
     const yearlyChange =
       (last.number - previous.number) / (last.year - previous.year);
@@ -226,7 +193,26 @@
           (trailingMissingDataEndYear - last.year) * yearlyChange,
       },
     ];
-  })();
+  };
+
+  $: womenTrailingMissingnessData = getTrailingMissingnessData(sortedData);
+  $: womenTrailingMissingnessPath = d3
+    .line<WomenMedicsDatum>()
+    .x((d) => yearToX(d.year))
+    .y((d) => yScale(d.number))(womenTrailingMissingnessData);
+
+  $: showWomenTrailingMissingness =
+    currentYear >= 1914 &&
+    currentYear >= (womenTrailingMissingnessData[0]?.year ?? Infinity) &&
+    visibleData.length > 1 &&
+    womenTrailingMissingnessData.length === 2 &&
+    womenTrailingMissingnessPath;
+
+  $: countLabelX = showWomenTrailingMissingness
+    ? yearToX(womenTrailingMissingnessData[1].year)
+    : yearToX(currentYear);
+
+  $: menTrailingMissingnessData = getTrailingMissingnessData(sortedMenData);
 
   $: menTrailingMissingnessPath = d3
     .line<WomenMedicsDatum>()
@@ -295,6 +281,22 @@
       : "";
 </script>
 
+{#if showWomenTrailingMissingness}
+  <defs>
+    <linearGradient
+      id="women-trailing-missingness-gradient"
+      gradientUnits="userSpaceOnUse"
+      x1={yearToX(womenTrailingMissingnessData[0].year)}
+      y1={yScale(womenTrailingMissingnessData[0].number)}
+      x2={yearToX(womenTrailingMissingnessData[1].year)}
+      y2={yScale(womenTrailingMissingnessData[1].number)}
+    >
+      <stop offset="0%" stop-color="#fff" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#fff" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+{/if}
+
 {#if showMenMissingness}
   <defs>
     <linearGradient
@@ -306,7 +308,7 @@
       y2={yScale(menMissingnessData[1].number)}
     >
       <stop offset="0%" stop-color="#fff" stop-opacity="0" />
-      <stop offset="100%" stop-color="#fff" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#fff" stop-opacity="0.35" />
     </linearGradient>
   </defs>
 {/if}
@@ -321,7 +323,7 @@
       x2={yearToX(menTrailingMissingnessData[1].year)}
       y2={yScale(menTrailingMissingnessData[1].number)}
     >
-      <stop offset="0%" stop-color="#fff" stop-opacity="0.7" />
+      <stop offset="0%" stop-color="#fff" stop-opacity="0.35" />
       <stop offset="100%" stop-color="#fff" stop-opacity="0" />
     </linearGradient>
   </defs>
@@ -340,6 +342,7 @@
       <g class="y-axis-tick" transform={`translate(0, ${yScale(tick)})`}>
         <line x1="0" y1="0" x2={width} y2="0" />
         <text x="8" y="-6">{yTickLabel(tick)}</text>
+        <text x={width - 8} y="-6" text-anchor="end">{yTickLabel(tick)}</text>
       </g>
     {/each}
   </g>
@@ -350,9 +353,20 @@
   {#if linePath}
     <path d={linePath} class="area-top-line" fill="none" />
   {/if}
-  <!-- {#if projectionPath}
-    <path d={projectionPath} class="projection-line" fill="none" />
-  {/if} -->
+{/if}
+
+{#if showWomenTrailingMissingness}
+  <path
+    d={womenTrailingMissingnessPath}
+    class="women-missingness-line"
+    fill="none"
+    aria-label="Estimated trend after women's student data ends"
+  />
+  <text
+    class="women-missingness-label"
+    x={yearToX(womenTrailingMissingnessData[1].year) + 6}
+    y={Math.max(yScale(womenTrailingMissingnessData[0].number), yScale(womenTrailingMissingnessData[1].number)) + 26}
+  >no data</text>
 {/if}
 
 {#if showMenMissingness}
@@ -435,12 +449,12 @@
   }
 
   .men-area-shape {
-    fill: rgba(255, 255, 255, 0.1);
+    fill: rgba(255, 255, 255, 0.05);
     stroke: none;
   }
 
   .men-area-top-line {
-    stroke: rgba(255, 255, 255, 0.7);
+    stroke: rgba(255, 255, 255, 0.35);
     stroke-width: 1;
   }
 
@@ -458,8 +472,13 @@
     fill: rgba(255, 255, 255, 0.85);
   }
 
-  .men-missingness-line {
+  .men-missingness-line,
+  .women-missingness-line {
     stroke-width: 1;
+  }
+
+  .women-missingness-line {
+    stroke: url(#women-trailing-missingness-gradient);
   }
 
   .men-missingness-line[aria-label="Estimated trend before men's student data begins"] {
@@ -470,7 +489,8 @@
     stroke: url(#men-trailing-missingness-gradient);
   }
 
-  .men-missingness-label {
+  .men-missingness-label,
+  .women-missingness-label {
     fill: rgba(255, 255, 255, 0.7);
     font-size: 11px;
     pointer-events: none;
@@ -481,11 +501,5 @@
     font-size: 14px;
     font-weight: 600;
     pointer-events: none;
-  }
-  .projection-line {
-    stroke: rgba(255, 255, 255, 0.7);
-    stroke-width: 1;
-    stroke-dasharray: 5 4;
-    fill: none;
   }
 </style>

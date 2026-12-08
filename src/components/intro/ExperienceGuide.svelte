@@ -104,7 +104,7 @@
       <rect
         x={highlight.left} y={highlight.top}
         width={highlight.width} height={highlight.height}
-        rx="8" fill="none" stroke="white" stroke-width="2"
+        rx="8" fill="none" stroke="white" stroke-width="3"
       />
     {/each}
   </svg>
@@ -168,7 +168,7 @@
     padding: 20px;
     overflow-y: auto;
     color-scheme: dark;
-    border: 1px solid rgb(255 255 255 / 35%);
+    border: 1px solid rgba(107, 107, 107, 0.35);
     border-radius: 8px;
     background: #151c24;
     box-shadow: 0 8px 32px rgb(0 0 0 / 50%);
@@ -203,18 +203,23 @@
   button {
     min-height: 48px;
     padding: 10px 16px;
-    border: 1px solid rgb(255 255 255 / 35%);
+    border: 0;
     border-radius: 4px;
     background: transparent;
     color: #fff;
-    font-size: 16px;
+    font-size: 18px;
     cursor: pointer;
     touch-action: manipulation;
   }
 
   .guide-next {
+    min-height: 2.75rem;
+    padding: 0.65rem 1.1rem;
+    border-radius: 0.2rem;
     background: #495563;
+    font-size: inherit;
     font-weight: 700;
+    line-height: 1.2;
   }
 
   .guide-skip {
@@ -229,8 +234,16 @@
     filter: brightness(1.2);
   }
 
+  .guide-next:hover {
+    filter: brightness(1.14);
+  }
+
   button:focus-visible {
     outline: 3px solid #fff;
     outline-offset: 3px;
+  }
+
+  .guide-next:focus-visible {
+    outline-offset: 4px;
   }
 </style>

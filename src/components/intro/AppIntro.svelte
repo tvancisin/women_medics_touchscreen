@@ -77,16 +77,12 @@
     background: black;
     color: #fff;
     pointer-events: none;
-    
   }
 
   .intro-content {
     pointer-events: auto;
     max-width: min(100%, 42rem);
   }
-
-
-/* also, for the equal gaps inside the cards, the gaps between images and text inside the card should be smaller than the padding around the card. not much smaller but smaller. right now the padding is smaller than the gaps.and in general, the gaps and padding could be smaller.  */
 
   .intro-credits {
     width: min(100%, 28rem);
@@ -97,12 +93,13 @@
     text-align: right;
     color: rgb(168, 168, 168);
     pointer-events: auto;
-        letter-spacing: -0.05em;
-
+    letter-spacing: -0.05em;
   }
 
   .intro-credits > div + div {
-    margin-top: 0.75rem;
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgb(255, 255, 255, 0.2);
   }
 
   .intro-credits dt {
@@ -133,7 +130,7 @@
   h1 {
     max-width: 10ch;
     margin: 0;
-    font-size: clamp(2rem, 8vw, 5rem);
+    font-size: clamp(2rem, 8vw, 7rem);
     font-weight: 650;
     line-height: 0.9;
     letter-spacing: -0.02em;
@@ -168,6 +165,5 @@
       overflow-y: auto;
       pointer-events: auto;
     }
-
   }
 </style>

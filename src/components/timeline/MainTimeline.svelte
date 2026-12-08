@@ -49,6 +49,7 @@
   let milestoneComponents: Record<string, Milestone | null> = {};
   let uniAreaChart: UniAreaChart;
   let womenMedicsCountLabel = "";
+  let womenMedicsCountX = 0;
   let yearLabelWidth = 60;
 
   function measureYearLabel(element: SVGTextElement) {
@@ -263,6 +264,7 @@
       bind:this={uniAreaChart}
       bind:markerY={womenMedicsMarkerY}
       bind:countLabel={womenMedicsCountLabel}
+      bind:countLabelX={womenMedicsCountX}
       {width}
       {currentYear}
       domainStartYear={startYear}
@@ -391,9 +393,9 @@
 {#if width > 0 && height > 0 && womenMedicsCountLabel}
   <div
     class="women-medics-count"
-    style:left={`${currentYearX}px`}
+    style:left={`${womenMedicsCountX}px`}
     style:top={`${womenMedicsMarkerY}px`}
-    style:max-width={`${Math.max(0, width - currentYearX - 20)}px`}
+    style:max-width={`${Math.max(0, width - womenMedicsCountX - 20)}px`}
   >
     {womenMedicsCountLabel}
   </div>

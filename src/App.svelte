@@ -315,7 +315,9 @@
       milestoneCardMaxHeight -
         universityFoundedCardChromeHeight -
         universityFoundedMapCreditHeight,
-    ) * universityFoundedImageAspectRatio + 24; // Include the two 12px side insets.
+    ) *
+      universityFoundedImageAspectRatio +
+    24; // Include the two 12px side insets.
   $: universityFoundedCardWidth = Math.min(
     universityFoundedPreferredWidth,
     Math.max(0, width - margin.left),
@@ -369,7 +371,12 @@
       ) {
         isStepReady = true;
         tick().then(() => {
-          if (version !== stepCheckVersion || !hasEnteredExperience || guideVisible) return;
+          if (
+            version !== stepCheckVersion ||
+            !hasEnteredExperience ||
+            guideVisible
+          )
+            return;
           const button = navigationDirection < 0 ? backButton : nextButton;
           (button?.disabled
             ? navigationDirection < 0
@@ -770,7 +777,9 @@
       showWomenDoctorCareerLocations={mapMilestoneId === "career-locations"}
       showInternationalMedics1926={mapMilestoneId ===
         "international-female-medics"}
-      showGuideTapHint={Boolean(guideVisible && experienceGuideSteps[guideStepIndex]?.showTapHint)}
+      showGuideTapHint={Boolean(
+        guideVisible && experienceGuideSteps[guideStepIndex]?.showTapHint,
+      )}
       onReady={handleMapReady}
       onLoadError={handleMapLoadError}
       onWarmupProgress={handleMapWarmupProgress}
@@ -804,7 +813,8 @@
         class="milestone-arrow milestone-arrow--back"
         type="button"
         aria-label="Previous milestone"
-        style:visibility={guideVisible || (isStepReady && activeMilestoneIndex > 0)
+        style:visibility={guideVisible ||
+        (isStepReady && activeMilestoneIndex > 0)
           ? "visible"
           : "hidden"}
         disabled={!isStepReady || activeMilestoneIndex <= 0}
@@ -819,7 +829,8 @@
         class="milestone-arrow milestone-arrow--next"
         type="button"
         aria-label="Next milestone"
-        style:visibility={guideVisible || (isStepReady && activeMilestoneIndex < milestones.length)
+        style:visibility={guideVisible ||
+        (isStepReady && activeMilestoneIndex < milestones.length)
           ? "visible"
           : "hidden"}
         disabled={!isStepReady || activeMilestoneIndex >= milestones.length}
@@ -912,7 +923,9 @@
 
   {#each milestones as milestone (milestone.id)}
     {@const year = milestone.contentYear}
-    {@const cardCredits = creditsByYear.find((credits) => credits.year === year)}
+    {@const cardCredits = creditsByYear.find(
+      (credits) => credits.year === year,
+    )}
     {@const cardImageCredit = cardCredits?.image ?? ""}
     <div
       class="milestone-card"
@@ -1012,10 +1025,10 @@
       {:else if year === 1869}
         <p class="edinburgh-forty-intro">
           The first women to matriculate at a university in the UK are well
-          known as the '<span class="edinburgh-seven-label">Edinburgh Seven</span>'.
-          What's much less known is that
-          actually 40 women matriculated at the School of Medicine between 1869
-          and 1873.
+          known as the '<span class="edinburgh-seven-label">
+            Edinburgh Seven
+          </span>'. What's much less known is that actually 40 women
+          matriculated at the School of Medicine between 1869 and 1873.
         </p>
         {#if showEdinburghFortyCredits}
           <section
@@ -1059,8 +1072,11 @@
             type="button"
             aria-controls="edinburgh-forty-content"
             aria-pressed={showEdinburghFortyCredits}
-            title={showEdinburghFortyCredits ? "Show portraits" : "Show image credits"}
-            on:click={() => showEdinburghFortyCredits = !showEdinburghFortyCredits}
+            title={showEdinburghFortyCredits
+              ? "Show portraits"
+              : "Show image credits"}
+            on:click={() =>
+              (showEdinburghFortyCredits = !showEdinburghFortyCredits)}
           >
             Image credits
           </button>
@@ -1275,7 +1291,10 @@
 {/if}
 
 {#if hasEnteredExperience && guideVisible}
-  <ExperienceGuide bind:stepIndex={guideStepIndex} onComplete={handleGuideComplete} />
+  <ExperienceGuide
+    bind:stepIndex={guideStepIndex}
+    onComplete={handleGuideComplete}
+  />
 {/if}
 
 <style>
@@ -1413,7 +1432,8 @@
 
   .milestone-card-heading {
     flex: 0 0 auto;
-    margin: var(--milestone-card-padding) var(--milestone-card-padding) var(--milestone-content-gap);
+    margin: var(--milestone-card-padding) var(--milestone-card-padding)
+      var(--milestone-content-gap);
     color: #fff;
     font-size: 18px;
     font-weight: 700;
@@ -1554,7 +1574,8 @@
     flex: 0 0 auto;
     flex-direction: column;
     align-items: stretch;
-    padding: var(--milestone-content-gap) var(--milestone-card-padding) var(--milestone-card-padding);
+    padding: var(--milestone-content-gap) var(--milestone-card-padding)
+      var(--milestone-card-padding);
     text-align: left;
   }
 
@@ -1821,7 +1842,7 @@
     min-height: 2.5rem;
     border: none;
     border-radius: 0.2rem;
-    background: #001C23;
+    background: #001c23;
     box-shadow: 0 0 5px rgb(235 245 255 / 15%);
     color: rgb(241, 238, 238);
     font-weight: 600;

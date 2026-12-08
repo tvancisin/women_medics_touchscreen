@@ -69,7 +69,7 @@
     gap: 16px;
     box-sizing: border-box;
     max-width: calc(100% - 48px);
-    padding: 5px 10px;
+    padding: 10px 10px;
     border-radius: 5px;
     background: rgb(0, 28, 35);
     color: #fff;
